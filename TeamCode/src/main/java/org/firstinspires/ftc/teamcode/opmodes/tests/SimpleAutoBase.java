@@ -22,9 +22,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 @Config
 public abstract class SimpleAutoBase extends LinearOpMode {
 
+    //this supplys power to the motors
     public static double DRIVE_POWER = 0.5;
 
     // flywheel speed is in ticks/sec
+    //kp is how voilently it goes back up to speed or proortan or pushes to the target
+    //kf is the foward voleceity that would be 32767 which you would divide by the motors maximum volecity and
     public static double KP = 125, KI = 1, KD = 110, KF = 100;
     public static double LAUNCH_VEL = 1050;
     public static double VEL_TOLERANCE = 50;
