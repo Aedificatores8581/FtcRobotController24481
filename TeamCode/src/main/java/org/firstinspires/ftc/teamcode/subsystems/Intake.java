@@ -17,6 +17,7 @@ public class Intake implements Subsystem {
 
     private final HardwareMap hardwareMap;
     private final Telemetry telemetry;
+    private DcMotor transfer;
 
     private DcMotor motor;
     private boolean running = false;
@@ -30,7 +31,10 @@ public class Intake implements Subsystem {
     public void init() {
         motor = hardwareMap.get(DcMotor.class, RobotConstants.INTAKE_MOTOR);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        transfer = hardwareMap.get(DcMotor.class,RobotConstants.TRANSFER_MOTOR);
     }
+
+
 
     @Override
     public void update() {

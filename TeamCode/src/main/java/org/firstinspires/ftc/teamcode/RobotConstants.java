@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 /*
  * One place for every hardware name and tunable number.
@@ -21,7 +22,11 @@ public final class RobotConstants {
     public static final String LAUNCHER_MOTOR    = "launcher";
     public static final String FEEDER_SERVO      = "feeder";
     public static final String INTAKE_MOTOR      = "intake";
-    public static final String LIME_LITE_SERVO = "limelightservo";
+    public static final String LIME_LITE_SERVO   = "limelightservo";
+    public static final String TRANSFER_MOTOR    = "transfer";
+    public static final String FLOWER_MOTOR      = "flower";
+    public static final String LIGHT_RIGHT_SERVO = "lightRight";
+    public static final String LIGHT_LEFT_SERVO  = "lightLeft";
 
     // ---- Drive motor directions (flip one if that wheel spins the wrong way) ----
     public static final DcMotor.Direction FRONT_LEFT_DIRECTION  = DcMotor.Direction.REVERSE;
