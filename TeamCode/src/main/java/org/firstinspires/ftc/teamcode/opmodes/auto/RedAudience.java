@@ -5,20 +5,24 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 
 @Autonomous(name = "RedAudience", group = "Competition")
-public class RedAudience extends AutoBase {
+public class RedAudience extends CompetitionAuto {
 
     @Override
     protected void runRoutine() {
-        // start the flywheel, then scan for the hive tags while it spins up
-        robot.launcher.spinUp();
+        int minTag = RobotConstants.TAG_RED_AUDIENCE_MIN;
+        int maxTag = RobotConstants.TAG_RED_AUDIENCE_MAX;
 
-        if (scanForTip(RobotConstants.TAG_RED_AUDIENCE_MIN, RobotConstants.TAG_RED_AUDIENCE_MAX)) {
-            shoot();
-        } else {
-            robot.launcher.stopFlywheel();
+        // Shoot the four preloads before making room for the garden balls.
+        if (shootIfHiveTipped(minTag, maxTag)) {
+            faceGarden();
+            double pickupInches = collectGardenBalls();
+            if (!opModeIsActive()) return;
+
+            returnToShootingPosition(pickupInches);
+            shootIfHiveTipped(minTag, maxTag);
         }
 
-        leaveAndPark();
+        if (opModeIsActive()) leaveAndPark();
     }
 
     // leave and park, then square up on the wall

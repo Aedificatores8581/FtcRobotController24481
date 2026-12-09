@@ -51,6 +51,15 @@ public final class RobotConstants {
     public static final double AUTO_PERIOD_SECONDS = 30;     // length of autonomous
     public static final double AUTO_START_DELAY_SECONDS = 0; // alliance delay: raise it so we don't run into our partner
     public static final int AUTO_PAUSE_MS = 250;             // short pause after each step
+    // From the center of the start tile, facing the hive; mirror the turn for a right-side garden.
+    // Two nominal 24-inch tiles of chassis travel; the intake projects past the center.
+    public static final double GARDEN_PICKUP_INCHES = 2 * 24.0;
+    public static final double GARDEN_HEADING_DEGREES = 94; // slightly toward the pollen-side wall
+    public static final double GARDEN_TURN_POWER = 0.25;
+    public static final double GARDEN_APPROACH_TIMEOUT_SECONDS = 4;
+    // BlueAudience / RedScoring timing estimates; tune from a timed field run.
+    public static final double RIGHT_GARDEN_ROUND_TRIP_SECONDS = 10; // both turns, drives and pauses
+    public static final double SHORT_PARK_RESERVE_SECONDS = 5; // 24 in, right turn, 41 in
 
     // ---- Launcher + intake: all speeds, PIDF, feeder positions and timing are in LauncherConfig ----
     public static final DcMotor.Direction LAUNCHER_MOTOR_DIRECTION = DcMotor.Direction.REVERSE; // confirmed on the robot

@@ -5,20 +5,24 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 
 @Autonomous(name = "BlueScoring", group = "Competition")
-public class BlueScoring extends AutoBase {
+public class BlueScoring extends CompetitionAuto {
 
     @Override
     protected void runRoutine() {
-        // start the flywheel, then scan for the hive tags while it spins up
-        robot.launcher.spinUp();
+        int minTag = RobotConstants.TAG_BLUE_SCORING_MIN;
+        int maxTag = RobotConstants.TAG_BLUE_SCORING_MAX;
 
-        if (scanForTip(RobotConstants.TAG_BLUE_SCORING_MIN, RobotConstants.TAG_BLUE_SCORING_MAX)) {
-            shoot();
-        } else {
-            robot.launcher.stopFlywheel();
+        // Shoot the four preloads before making room for the garden balls.
+        if (shootIfHiveTipped(minTag, maxTag)) {
+            faceGarden();
+            double pickupInches = collectGardenBalls();
+            if (!opModeIsActive()) return;
+
+            returnToShootingPosition(pickupInches);
+            shootIfHiveTipped(minTag, maxTag);
         }
 
-        leaveAndPark();
+        if (opModeIsActive()) leaveAndPark();
     }
 
     // leave and park, then square up on the wall

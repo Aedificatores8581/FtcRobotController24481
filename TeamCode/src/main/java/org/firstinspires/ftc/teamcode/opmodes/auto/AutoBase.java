@@ -15,7 +15,6 @@ import org.firstinspires.ftc.teamcode.RobotConstants;
  * To write an auto: extend this class and fill in runRoutine() with steps like
  *     robot.launcher.spinUp();                 // start the flywheel right away
  *     if (scanForTip(minId, maxId)) shoot();  // scan runs while the flywheel spins up
- *     else robot.launcher.stopFlywheel();
  *     driveInches(24, RobotConstants.AUTO_POWER);
  *     turnToDegrees(90, RobotConstants.AUTO_POWER);
  *
@@ -35,6 +34,9 @@ public abstract class AutoBase extends LinearOpMode {
     /** Each auto puts its steps here. */
     protected abstract void runRoutine();
 
+    /** Called after START, before the optional alliance delay. */
+    protected void onAutoStart() {}
+
     @Override
     public void runOpMode() {
         robot = new Robot(hardwareMap, telemetry);
@@ -50,14 +52,17 @@ public abstract class AutoBase extends LinearOpMode {
         }
         matchTimer.reset();
 
-        if (opModeIsActive()) {
-            setStep("start delay");
-            waitSeconds(RobotConstants.AUTO_START_DELAY_SECONDS); // alliance delay
-            runRoutine();
-            setStep(String.format("done at %.1fs", matchTimer.seconds()));
+        try {
+            if (opModeIsActive()) {
+                onAutoStart();
+                setStep("start delay");
+                waitSeconds(RobotConstants.AUTO_START_DELAY_SECONDS); // alliance delay
+                if (opModeIsActive()) runRoutine();
+                setStep(String.format("done at %.1fs", matchTimer.seconds()));
+            }
+        } finally {
+            robot.stop();
         }
-
-        robot.stop();
         telemetry.update(); // send the last log lines to Dashboard
     }
 
@@ -65,16 +70,65 @@ public abstract class AutoBase extends LinearOpMode {
 
     /** Drive in a straight line. Positive power is forward, negative is backward. */
     protected void driveInches(double inches, double power) {
+        driveInches(inches, power, Double.POSITIVE_INFINITY);
+    }
+
+    private void driveInches(double inches, double power, double timeoutSeconds) {
         setStep(String.format("driveInches(%.0f, %.2f)", inches, power));
         robot.update();
         double startX = robot.odo.getXInches();
         double startY = robot.odo.getYInches();
 
-        while (opModeIsActive() && distanceFrom(startX, startY) < inches) {
+        ElapsedTime timer = new ElapsedTime();
+        while (opModeIsActive() && distanceFrom(startX, startY) < inches && timer.seconds() < timeoutSeconds) {
             robot.drive.drive(power, 0, 0);
             tick();
         }
         stopAndPause();
+    }
+
+    protected void faceGarden() {
+        turnToDegrees(RobotConstants.GARDEN_HEADING_DEGREES, RobotConstants.GARDEN_TURN_POWER);
+    }
+
+    protected void faceGardenRight() {
+        turnToDegrees(-RobotConstants.GARDEN_HEADING_DEGREES, RobotConstants.GARDEN_TURN_POWER);
+    }
+
+    /** Time available for travel, spin-up and tag acquisition before we must feed or park. */
+    private double secondsBeforeLastShot() {
+        return RobotConstants.AUTO_PERIOD_SECONDS - matchTimer.seconds()
+                - RobotConstants.SHORT_PARK_RESERVE_SECONDS - LauncherConfig.SHOOT_TIME;
+    }
+
+    protected boolean hasTimeForRightGarden() {
+        return opModeIsActive() && secondsBeforeLastShot() > RobotConstants.RIGHT_GARDEN_ROUND_TRIP_SECONDS;
+    }
+
+    protected void shootGardenLoadIfTime(int minTag, int maxTag) {
+        double budget = secondsBeforeLastShot();
+        if (budget > 0 && scanForTip(minTag, maxTag, Math.min(LauncherConfig.SCAN_TIME, budget))
+                && secondsBeforeLastShot() > Math.max(0, LauncherConfig.SPINUP_SECONDS - robot.launcher.spinSeconds())) {
+            shoot();
+        }
+    }
+
+    /** Returns actual travel in inches, even if the approach timed out at the wall. */
+    protected double collectGardenBalls() {
+        if (!opModeIsActive()) return 0;
+        double startX = robot.odo.getXInches();
+        double startY = robot.odo.getYInches();
+        robot.intake.on();
+        driveInches(RobotConstants.GARDEN_PICKUP_INCHES, RobotConstants.AUTO_POWER,
+                RobotConstants.GARDEN_APPROACH_TIMEOUT_SECONDS);
+        robot.intake.off();
+        robot.update();
+        return distanceFrom(startX, startY);
+    }
+
+    protected void returnToShootingPosition(double pickupInches) {
+        driveInches(pickupInches, -RobotConstants.AUTO_POWER);
+        turnToDegrees(0, RobotConstants.GARDEN_TURN_POWER);
     }
 
     /** Turn until the heading passes the target. 0 is straight ahead, positive is left. */
@@ -135,17 +189,30 @@ public abstract class AutoBase extends LinearOpMode {
         return false;
     }
 
+    /** Run one feed cycle only if this scan sees a matching hive tag. */
+    protected boolean shootIfHiveTipped(int minTag, int maxTag) {
+        if (!opModeIsActive()) return false;
+        if (!scanForTip(minTag, maxTag)) {
+            return false;
+        }
+        shoot();
+        return opModeIsActive();
+    }
+
     /**
-     * Shoot all 4 preloaded balls, the same way as SimpleShootTest.
+     * Shoot the current load, the same way as SimpleShootTest.
      * Waits until the flywheel has been spinning SPINUP_SECONDS (counted from spinUp(), so
      * time spent scanning counts), then opens the gate and runs the intake + transfer for SHOOT_TIME.
-     * Turns the flywheel, intake and transfer off at the end.
+     * Closes the gate and stops the intake and transfer without interrupting flywheel speed.
      */
     protected void shoot() {
         setStep("shoot: spin up");
         robot.launcher.spinUp(); // does nothing if it's already spinning
         while (opModeIsActive() && robot.launcher.spinSeconds() < LauncherConfig.SPINUP_SECONDS) {
             tick();
+        }
+        if (!opModeIsActive()) {
+            return;
         }
 
         lastShot = String.format("gate opened at %.0f / %.0f after %.1fs spin",
@@ -157,7 +224,6 @@ public abstract class AutoBase extends LinearOpMode {
         robot.intake.on();     // intake + transfer push the balls into the flywheel
         waitSeconds(LauncherConfig.SHOOT_TIME);
 
-        robot.launcher.stopFlywheel();
         robot.launcher.retractFeeder();
         robot.intake.off();
     }

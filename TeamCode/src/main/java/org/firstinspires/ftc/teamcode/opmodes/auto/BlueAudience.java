@@ -6,21 +6,26 @@ import org.firstinspires.ftc.teamcode.LauncherConfig;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 
 @Autonomous(name = "BlueAudience", group = "Competition")
-public class BlueAudience extends AutoBase {
+public class BlueAudience extends CompetitionAuto {
 
     @Override
     protected void runRoutine() {
-        // start the flywheel, then scan for the hive tags while it spins up
-        robot.launcher.spinUp();
-
-        if (scanForTip(RobotConstants.TAG_BLUE_AUDIENCE_MIN, RobotConstants.TAG_BLUE_AUDIENCE_MAX,
-                LauncherConfig.LONG_SCAN_TIME)) {
+        int minTag = RobotConstants.TAG_BLUE_AUDIENCE_MIN;
+        int maxTag = RobotConstants.TAG_BLUE_AUDIENCE_MAX;
+        // Wait for our partner to tip the hive before shooting the preloads.
+        if (scanForTip(minTag, maxTag, LauncherConfig.LONG_SCAN_TIME)) {
             shoot();
-        } else {
-            robot.launcher.stopFlywheel();
+            if (hasTimeForRightGarden()) {
+                faceGardenRight();
+                double pickupInches = collectGardenBalls();
+                if (!opModeIsActive()) return;
+
+                returnToShootingPosition(pickupInches);
+                shootGardenLoadIfTime(minTag, maxTag);
+            }
         }
 
-        leaveAndPark();
+        if (opModeIsActive()) leaveAndPark();
     }
 
     private void leaveAndPark() {
