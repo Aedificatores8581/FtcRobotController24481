@@ -30,8 +30,14 @@ public class LauncherConfig {
     public static double LONG_SCAN_TIME = 10.0;  // RedScoring and BlueAudience look longer, in case our partner tips the hive
 
     // Feed motors while shooting
+    public static double FLOWER_HOLD_POWER = -0.15;  // constant low reverse power to hold/pull the flower up in Pedro auto
+    public static double FLOWER_LOWER_POWER = 0.30;   // positive power to lower/drop the flower in Pedro auto
     public static double FEED_INTAKE_POWER = -0.8;   // flower robot intake, negative pulls in (teleop intakePower)
     public static double TRANSFER_POWER = 0.7;       // carries balls up to the gate (teleop transferPower)
+
+    // Pedro Pathing Auto Heading Realignment
+    public static double PEDRO_HEADING_TIMEOUT_MS = 2000;
+    public static double PEDRO_HEADING_TOLERANCE_DEG = 3.0;
 
     // LauncherParityTest (opmodes/tests) only
     public static double READY_TIMEOUT = 2.0;

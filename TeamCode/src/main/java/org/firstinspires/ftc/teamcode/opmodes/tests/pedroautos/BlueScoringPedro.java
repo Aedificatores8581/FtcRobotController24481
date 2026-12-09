@@ -1,99 +1,62 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.opmodes.tests.pedroautos;
 
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
-
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
-public class AutoPath extends LinearOpMode {
+import org.firstinspires.ftc.teamcode.LauncherConfig;
+import org.firstinspires.ftc.teamcode.RobotConstants;
 
-    private Follower follower;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
-    private final PoseFactory poseFactory = PoseFactory.degrees();
+@Autonomous(name = "Blue Scoring Pedro", group = "autotest")
+public class BlueScoringPedro extends PedroAutoBase {
 
-    private final Pose start = poseFactory.of(83.0213, 133.3525, 90);
-    private final Pose path1 = poseFactory.of(83.0047, 113.5168, -90.0481);
-    private final Pose point2 = poseFactory.of(133.8629, 133.7649, 89.5388);
-    private final Pose point2Control1 = poseFactory.of(133.4122, 77.7745, 0);
-    private final Pose point3 = poseFactory.of(83.192, 133.4213, -179.6114);
-    private final Pose point4 = poseFactory.of(83.3335, 129.9347, -87.6756);
-    private final Pose point5 = poseFactory.of(126.5645, 94.4252, 5.9252);
-    private final Pose point5Control1 = poseFactory.of(80.8716, 89.683, 0);
-    private final Pose point6 = poseFactory.of(132.0141, 45.1214, -91.0335);
-    private final Pose point6Control1 = poseFactory.of(132.5115, 72.6953, 0);
+    // Top wall (y ~ 139) facing -Y (-90 deg) toward the center HIVE.
+    private final Pose start = poseFactory.of(83.083, 138.9036, -90);
+    private final Pose path1 = poseFactory.of(83.1958, 133.1299, -88.8804);
+    private final Pose point2 = poseFactory.of(134.1452, 133.1376, 90.2181);
+    private final Pose point2Control1 = poseFactory.of(134.3111, 89.5521, 0);
+    private final Pose point3 = poseFactory.of(83.2734, 133.125, -39.8777);
+    private final Pose point3Control1 = poseFactory.of(134.8593, 90.0267, 0);
+    private final Pose point4 = poseFactory.of(83.3152, 129.1447, -89.3978);
+    private final Pose point5 = poseFactory.of(131.2921, 49.9563, -86.7091);
+    private final Pose point5Control1 = poseFactory.of(129.9511, 73.2787, 0);
 
-    // Autonomous routine
-    public Command autoRoutine() {
-        return sequential(
-                follow(follower, path1()),
-                follow(follower, path2()),
-                follow(follower, path3()),
-                follow(follower, path4()),
-                follow(follower, path5()),
-                follow(follower, path6())
-        );
+    @Override
+    protected Pose getStartPose() {
+        return start;
     }
 
     @Override
-    public void runOpMode() {
-        Scheduler.reset();
-        follower = Constants.create(hardwareMap);
-        follower.setPose(start);
-        follower.update();
-
-        waitForStart();
-        schedule(autoRoutine());
-
-        while (opModeIsActive()) {
-            follower.update();
-            Scheduler.execute();
-
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
-
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
-            }
-
-            telemetry.update();
-        }
+    protected Command buildAutoRoutine() {
+        return sequential(
+                scanAndShootCommand(
+                        RobotConstants.TAG_BLUE_SCORING_MIN,
+                        RobotConstants.TAG_BLUE_SCORING_MAX,
+                        LauncherConfig.SCAN_TIME
+                ),
+                flowerDownCommand(true),
+                followStep(1, "Path 1 (Intake)", path1()),
+                followStep(2, "Path 2 (Intake)", path2()),
+                flowerDownCommand(false),
+                followStep(3, "Path 3", path3()),
+                faceHeadingCommand(start.heading()),
+                scanAndShootCommand(
+                        RobotConstants.TAG_BLUE_SCORING_MIN,
+                        RobotConstants.TAG_BLUE_SCORING_MAX,
+                        LauncherConfig.SCAN_TIME
+                ),
+                followStep(4, "Path 4", path4()),
+                followStep(5, "Path 5 (Park)", path5())
+        );
     }
 
-    public Path path1() {
-        return Paths.line(start, path1).tangent();
-    }
-
-    public Path path2() {
-        return Paths.curve(path1, point2Control1, point2).tangent();
-    }
-
-    public Path path3() {
-        return Paths.line(point2, point3).tangent();
-    }
-
-    public Path path4() {
-        return Paths.line(point3, point4).tangent();
-    }
-
-    public Path path5() {
-        return Paths.curve(point4, point5Control1, point5).tangent();
-    }
-
-    public Path path6() {
-        return Paths.curve(point5, point6Control1, point6).tangent();
-    }
+    public Path path1() { return Paths.line(start, path1).tangent(); }
+    public Path path2() { return Paths.curve(path1, point2Control1, point2).tangent(); }
+    public Path path3() { return Paths.curve(point2, point3Control1, point3).reverseTangent(); }
+    public Path path4() { return Paths.line(point3, point4).tangent(); }
+    public Path path5() { return Paths.curve(point4, point5Control1, point5).tangent(); }
 }

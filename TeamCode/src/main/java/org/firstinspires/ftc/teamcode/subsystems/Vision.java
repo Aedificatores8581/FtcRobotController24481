@@ -80,7 +80,7 @@ public class Vision implements Subsystem {
     }
 
     private String visibleTagIds() {
-        if (!hasTarget()) return "none";
+        if (!hasTarget() || result.getFiducialResults() == null) return "none";
         StringBuilder ids = new StringBuilder();
         for (LLResultTypes.FiducialResult fr : result.getFiducialResults()) {
             if (ids.length() > 0) ids.append(", ");
@@ -229,7 +229,7 @@ public class Vision implements Subsystem {
     public boolean isHiveTipped(int minId, int maxId) {
         tipped = false;
 
-        if (hasTarget()) {
+        if (hasTarget() && result.getFiducialResults() != null) {
             for (LLResultTypes.FiducialResult fr : result.getFiducialResults()) {
                 int id = fr.getFiducialId();
                 if (id >= minId && id <= maxId) {
@@ -244,5 +244,8 @@ public class Vision implements Subsystem {
 
     @Override
     public void stop() {
+        if (limelight != null) {
+            limelight.stop();
+        }
     }
 }
