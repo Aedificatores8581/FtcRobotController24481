@@ -253,7 +253,7 @@ public abstract class PedroAutoBase extends LinearOpMode {
                         launcher.stopFlywheel();
                         launcher.retractFeeder();
                     }
-                    if (intake != null) intake.off();
+                    //if (intake != null) intake.off();
                     isShooting = false;
                 });
 
