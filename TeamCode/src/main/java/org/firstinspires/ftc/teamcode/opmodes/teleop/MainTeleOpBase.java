@@ -93,6 +93,7 @@ public abstract class MainTeleOpBase extends LinearOpMode {
     public static double LAUNCH_VELOCITY_TOLERANCE = 41;
     public static double intakePower = -0.8;
     public static double transferPower = 0.7;
+    public static double turnspeed = 0.8;
 
     public static int CORRECT_READINGS_BEFORE_SHOOT = 1;
 
@@ -108,6 +109,7 @@ public abstract class MainTeleOpBase extends LinearOpMode {
     public static double AXIAL_F = 0.0;
 
     public static double MAX_AUTO_AXIAL = 0.30;
+    public static double DRIVESMOOTHFACTOR = 0.0;
 
     public static double AXIAL_ERROR_TOL = 2;
     public static double YAW_ERROR_TOL = 2;
@@ -341,7 +343,6 @@ public abstract class MainTeleOpBase extends LinearOpMode {
         BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         flower.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
 
         // -------------------------
         // Pinpoint configuration
@@ -603,6 +604,13 @@ public abstract class MainTeleOpBase extends LinearOpMode {
         // Override manual yaw
         yaw = -autoYaw;
 
+        if (gamepad1.right_trigger>= 0.3) {
+            frontLeftPower = axial + lateral + yaw;
+            frontRightPower = axial - lateral - yaw;
+            backLeftPower = axial - lateral + yaw;
+            backRightPower = axial + lateral - yaw;
+        }
+
         // Alignment checks
         axialAligned =
                 Math.abs(axialError) <= AXIAL_ERROR_TOL;
@@ -651,6 +659,17 @@ public abstract class MainTeleOpBase extends LinearOpMode {
         lateral = gamepad1.left_stick_x;
         yaw = gamepad1.right_stick_x;
 
+        frontLeftPower = axial + lateral + (turnspeed * yaw);
+        frontRightPower = axial - lateral - (turnspeed * yaw);
+
+        backLeftPower = axial - lateral + (turnspeed * yaw);
+        backRightPower = axial + lateral - (turnspeed * yaw);
+
+        frontLeftPower = (frontLeftPower - FL.getPower()*-DRIVESMOOTHFACTOR);
+        frontRightPower = (frontRightPower - FR.getPower()*-DRIVESMOOTHFACTOR);
+        backLeftPower = (backLeftPower - BL.getPower()*-DRIVESMOOTHFACTOR);
+        backRightPower = (backRightPower - BR.getPower()*-DRIVESMOOTHFACTOR);
+
 
         // -------------------------
         // Automatic aiming
@@ -665,36 +684,11 @@ public abstract class MainTeleOpBase extends LinearOpMode {
         // Mecanum calculations
         // -------------------------
 
-        frontLeftPower = axial + lateral + yaw;
-        frontRightPower = axial - lateral - yaw;
-
-        backLeftPower = axial - lateral + yaw;
-        backRightPower = axial + lateral - yaw;
-
 
         // -------------------------
         // Normalize motor powers
         // Prevent any motor from exceeding 1.0.
         // -------------------------
-
-        double maxPower = Math.max(
-                Math.max(
-                        Math.abs(frontLeftPower),
-                        Math.abs(frontRightPower)
-                ),
-                Math.max(
-                        Math.abs(backLeftPower),
-                        Math.abs(backRightPower)
-                )
-        );
-
-        if (maxPower > 1.0) {
-            frontLeftPower /= maxPower;
-            frontRightPower /= maxPower;
-
-            backLeftPower /= maxPower;
-            backRightPower /= maxPower;
-        }
 
 
         // -------------------------
