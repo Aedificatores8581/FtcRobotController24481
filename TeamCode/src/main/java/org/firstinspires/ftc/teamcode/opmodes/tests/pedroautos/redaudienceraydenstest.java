@@ -1,0 +1,339 @@
+package org.firstinspires.ftc.teamcode.opmodes.tests.pedroautos;
+
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.pedropathing.api.Paths;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.CommandBuilder;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.pedropathing.utils.Angle;
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.LauncherConfig;
+import org.firstinspires.ftc.teamcode.RobotConstants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.Launcher;
+import org.firstinspires.ftc.teamcode.subsystems.Vision;
+
+import java.util.List;
+import java.util.Locale;
+
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+@Autonomous(name = "Red Audience Raydens Test", group = "autotest")
+public class redaudienceraydenstest extends LinearOpMode {
+
+    // Tag ID range for hive tip check (swap to TAG_RED_SCORING_MIN/MAX if on the scoring wall).
+    private static final int MIN_TAG_ID = RobotConstants.TAG_RED_AUDIENCE_MIN;
+    private static final int MAX_TAG_ID = RobotConstants.TAG_RED_AUDIENCE_MAX;
+
+    private static final int TOTAL_PATHS = 6;
+
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+
+    // Top wall (y ~ 133) facing -Y (-90 deg) toward the HIVE.
+    private final Pose start = poseFactory.of(59.046, 133.3073, -90);
+    private final Pose path1 = poseFactory.of(59.0666, 129.1766, -89.714);
+    private final Pose point2 = poseFactory.of(48.9649, 108.7502, -116.3142);
+    private final Pose point3 = poseFactory.of(48.323, 128.4877, 91.8629);
+    private final Pose point4 = poseFactory.of(49.1891, 107.613, 92.376);
+    private final Pose point5 = poseFactory.of(58.8042, 128.4604, -114.7598);
+    private final Pose point6 = poseFactory.of(10.4913, 122.5833, -173.0642);
+
+    // ---- Standalone mini PedroAutoBase state ----
+    private Follower follower;
+    private Launcher launcher;
+    private Intake intake;
+    private Vision vision;
+    private DcMotorEx flower;
+
+    private int stepCounter = 0;
+    private int pathsCompleted = 0;
+    private String stepName = "Init";
+    private boolean flowerDown = false;
+    private boolean isShooting = false;
+
+    private final ElapsedTime matchTimer = new ElapsedTime();
+    private final ElapsedTime stepTimer = new ElapsedTime();
+    private List<LynxModule> hubs;
+
+    // ---- Autonomous routine ----
+    public Command autoRoutine() {
+        return sequential(
+                // Before pathing: check hive tag + fire preloaded balls
+                scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
+
+                // Path 1: just drive (no intake/flower change)
+                followStep(1, "Path 1", path1()),
+
+                // Path 2: turn intake on and lower flower
+                flowerDownCommand(true),
+                followStep(2, "Path 2 (Intake On + Flower Down)", path2()),
+                followStep(3, "Path 3 (Intake)", path3()),
+                followStep(4, "Path 4 (Intake)", path4()),
+                followStep(5, "Path 5 (Return to Shoot)", path5()),
+
+                // Back at point5 (pose #6): align to HIVE, raise flower, check & fire again
+                faceHeadingCommand(start.heading()),
+                scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
+
+                // Final path to point6 (pose #7): intake off and flower up
+                flowerDownCommand(false),
+                followStep(6, "Path 6 (Intake Off + Flower Up)", path6())
+        );
+    }
+
+    @Override
+    public void runOpMode() {
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
+        hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
+        flower = hardwareMap.tryGet(DcMotorEx.class, RobotConstants.FLOWER_MOTOR);
+        if (flower != null) {
+            flower.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            flower.setPower(LauncherConfig.FLOWER_HOLD_POWER);
+        }
+
+        launcher = new Launcher(hardwareMap, telemetry);
+        launcher.init();
+
+        intake = new Intake(hardwareMap, telemetry);
+        intake.init();
+
+        vision = new Vision(hardwareMap, telemetry);
+        vision.init();
+
+        Scheduler.reset();
+        follower = Constants.create(hardwareMap);
+        if (follower == null) {
+            throw new IllegalStateException("Constants.create(hardwareMap) returned null");
+        }
+        follower.setPose(start);
+        follower.update();
+
+        try {
+            while (opModeInInit()) {
+                updateSubsystems();
+
+                telemetry.addData("Status", "INIT done. Keep the robot still.");
+                Pose pose = follower.pose();
+                if (pose != null) {
+                    telemetry.addData("Pose", "x: %.1f, y: %.1f, heading: %.1f deg",
+                            pose.x(), pose.y(), Math.toDegrees(pose.heading()));
+                }
+                telemetry.update();
+            }
+
+            matchTimer.reset();
+            stepTimer.reset();
+
+            if (opModeIsActive()) {
+                setFlowerDown(false);
+                stepCounter = 0;
+                pathsCompleted = 0;
+                stepName = "Running";
+
+                Command routine = autoRoutine();
+                if (RobotConstants.AUTO_START_DELAY_SECONDS > 0) {
+                    routine = sequential(
+                            instant(() -> {
+                                stepName = "Start delay";
+                                stepTimer.reset();
+                            }),
+                            waitMs(RobotConstants.AUTO_START_DELAY_SECONDS * 1000.0),
+                            routine
+                    );
+                }
+                schedule(routine);
+
+                while (opModeIsActive()) {
+                    updateSubsystems();
+                    Scheduler.execute();
+
+                    telemetry.addData("Paths completed", "%d / %d", pathsCompleted, TOTAL_PATHS);
+                    telemetry.addData("Current step", "%d: %s (%.1f s)", stepCounter, stepName, stepTimer.seconds());
+                    telemetry.addData("Match time", "%.1f s", matchTimer.seconds());
+                    telemetry.addData("Flower", flowerDown ? "DOWN" : "UP");
+
+                    Pose pose = follower.pose();
+                    if (pose != null) {
+                        telemetry.addData("Pose", "x: %.1f, y: %.1f, heading: %.1f deg",
+                                pose.x(), pose.y(), Math.toDegrees(pose.heading()));
+                    }
+                    if (follower.currentPath() != null) {
+                        telemetry.addData("Distance remaining", "%.1f in", follower.distanceToEndpoint());
+                    }
+
+                    telemetry.update();
+                }
+            }
+        } finally {
+            shutdown();
+        }
+    }
+
+    // ---- Paths ----
+    public Path path1() {
+        return Paths.line(start, path1).tangent();
+    }
+
+    public Path path2() {
+        return Paths.line(path1, point2).tangent();
+    }
+
+    public Path path3() {
+        return Paths.line(point2, point3).tangent();
+    }
+
+    public Path path4() {
+        return Paths.line(point3, point4).reverseTangent();
+    }
+
+    public Path path5() {
+        return Paths.line(point4, point5).reverseTangent();
+    }
+
+    public Path path6() {
+        return Paths.line(point5, point6).tangent();
+    }
+
+    // ---- Standalone mini PedroAutoBase helpers ----
+    private void updateSubsystems() {
+        if (hubs != null) {
+            for (LynxModule hub : hubs) {
+                hub.clearBulkCache();
+            }
+        }
+        if (follower != null) follower.update();
+        if (launcher != null) launcher.update();
+        if (intake != null) intake.update();
+        if (vision != null) vision.update();
+    }
+
+    private void setFlowerDown(boolean down) {
+        flowerDown = down;
+        if (flower != null) {
+            flower.setPower(down ? LauncherConfig.FLOWER_LOWER_POWER : LauncherConfig.FLOWER_HOLD_POWER);
+        }
+        if (!isShooting) {
+            if (down) {
+                if (intake != null) intake.on();
+                if (launcher != null) {
+                    launcher.retractFeeder();
+                    launcher.spinUp();
+                }
+            } else {
+                if (intake != null) intake.off();
+            }
+        }
+    }
+
+    private Command flowerDownCommand(boolean down) {
+        return instant(() -> setFlowerDown(down));
+    }
+
+    private Command followStep(int step, String label, Path path) {
+        return sequential(
+                instant(() -> {
+                    stepCounter = step;
+                    stepName = label;
+                    stepTimer.reset();
+                }),
+                follow(follower, path),
+                instant(() -> pathsCompleted = step)
+        );
+    }
+
+    private Command faceHeadingCommand(double targetHeadingRad) {
+        ElapsedTime timer = new ElapsedTime();
+        return new CommandBuilder()
+                .setStart(() -> {
+                    stepName = String.format(Locale.US, "Face %.0f deg", Math.toDegrees(targetHeadingRad));
+                    stepTimer.reset();
+                    Pose current = follower.pose();
+                    follower.hold(new Pose(current.x(), current.y(), targetHeadingRad));
+                    timer.reset();
+                })
+                .setDone(() -> {
+                    double headingErrorRad = Math.abs(Angle.error(follower.pose().heading(), targetHeadingRad));
+                    return headingErrorRad < Math.toRadians(LauncherConfig.PEDRO_HEADING_TOLERANCE_DEG)
+                            || timer.milliseconds() >= LauncherConfig.PEDRO_HEADING_TIMEOUT_MS;
+                });
+    }
+
+    private Command scanAndShootCommand(int minTagId, int maxTagId, double scanSeconds) {
+        ElapsedTime scanTimer = new ElapsedTime();
+        ElapsedTime shootTimer = new ElapsedTime();
+
+        Command scan = new CommandBuilder()
+                .setStart(() -> {
+                    stepName = "Scan + spinup";
+                    stepTimer.reset();
+                    isShooting = true;
+                    setFlowerDown(false);
+                    if (intake != null) intake.off();
+                    if (launcher != null) {
+                        launcher.retractFeeder();
+                        launcher.spinUp();
+                    }
+                    scanTimer.reset();
+                })
+                .setDone(() -> (vision != null && vision.isHiveTipped(minTagId, maxTagId))
+                        || scanTimer.seconds() >= scanSeconds);
+
+        Command finishSpinup = new CommandBuilder()
+                .setStart(() -> {
+                    stepName = "Flywheel spinup";
+                    stepTimer.reset();
+                    if (launcher != null) launcher.spinUp();
+                })
+                .setDone(() -> launcher == null || launcher.spinSeconds() >= LauncherConfig.SPINUP_SECONDS);
+
+        Command feedBalls = new CommandBuilder()
+                .setStart(() -> {
+                    stepName = "Shooting";
+                    stepTimer.reset();
+                    if (launcher != null) launcher.feed();
+                    if (intake != null) intake.on();
+                    shootTimer.reset();
+                })
+                .setDone(() -> shootTimer.seconds() >= LauncherConfig.SHOOT_TIME)
+                .setEnd(endCondition -> {
+                    if (launcher != null) {
+                        launcher.stopFlywheel();
+                        launcher.retractFeeder();
+                    }
+                    if (intake != null) intake.off();
+                    isShooting = false;
+                });
+
+        return sequential(scan, finishSpinup, feedBalls);
+    }
+
+    private void shutdown() {
+        Scheduler.reset();
+        if (follower != null) follower.drivetrain.stop();
+        if (flower != null) flower.setPower(0);
+        if (launcher != null) launcher.stop();
+        if (intake != null) intake.stop();
+        if (vision != null) vision.stop();
+    }
+}
