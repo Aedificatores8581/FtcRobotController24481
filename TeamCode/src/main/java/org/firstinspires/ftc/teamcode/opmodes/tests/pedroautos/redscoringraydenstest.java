@@ -32,7 +32,6 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 @Autonomous(name = "Red Scoring Raydens Test", group = "autotest")
 public class redscoringraydenstest extends LinearOpMode {
@@ -40,6 +39,13 @@ public class redscoringraydenstest extends LinearOpMode {
     // Tag ID range for hive tip detection (switch to TAG_RED_AUDIENCE_MIN/MAX if on the audience side).
     private static final int MIN_TAG_ID = RobotConstants.TAG_RED_SCORING_MIN;
     private static final int MAX_TAG_ID = RobotConstants.TAG_RED_SCORING_MAX;
+
+    // Stuck skip (path steps only): if the robot moves less than STUCK_DISTANCE_IN inches
+    // (and turns less than STUCK_TURN_DEG) for STUCK_TIME_SEC, give up on that path and go to the next step.
+    // Shooting / scanning / turn-to-face steps never use this, so the robot still stays still to shoot.
+    private static final double STUCK_DISTANCE_IN = 1.0;
+    private static final double STUCK_TIME_SEC = 1.0;
+    private static final double STUCK_TURN_DEG = 10.0;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -62,6 +68,8 @@ public class redscoringraydenstest extends LinearOpMode {
 
     private int stepCounter = 0;
     private String stepName = "Init";
+    private int stuckSkips = 0;
+    private String lastStuckStep = "none";
     private boolean flowerDown = false;
     private boolean isShooting = false;
 
@@ -161,6 +169,7 @@ public class redscoringraydenstest extends LinearOpMode {
                     telemetry.addData("Step", "%d: %s", stepCounter, stepName);
                     telemetry.addData("Match time", "%.1f s", matchTimer.seconds());
                     telemetry.addData("Flower", flowerDown ? "DOWN" : "UP");
+                    telemetry.addData("Stuck skips", "%d (last: %s)", stuckSkips, lastStuckStep);
 
                     Pose pose = follower.pose();
                     if (pose != null) {
@@ -254,8 +263,44 @@ public class redscoringraydenstest extends LinearOpMode {
                     stepCounter = step;
                     stepName = label;
                 }),
-                follow(follower, path)
+                followOrSkipIfStuck(path)
         );
+    }
+
+    // Like PedroCommands.follow, but ends early if the robot is stuck (see STUCK_* constants).
+    private Command followOrSkipIfStuck(Path path) {
+        ElapsedTime stuckTimer = new ElapsedTime();
+        Pose[] lastProgressPose = {null};
+        return new CommandBuilder()
+                .setStart(() -> {
+                    follower.follow(path);
+                    lastProgressPose[0] = follower.pose();
+                    stuckTimer.reset();
+                })
+                .setDone(() -> {
+                    if (follower.atParametricEnd()) return true;
+                    Pose now = follower.pose();
+                    Pose ref = lastProgressPose[0];
+                    if (now == null || ref == null) {
+                        lastProgressPose[0] = now;
+                        stuckTimer.reset();
+                        return false;
+                    }
+                    double moved = Math.hypot(now.x() - ref.x(), now.y() - ref.y());
+                    double turned = Math.abs(Math.toDegrees(Angle.error(now.heading(), ref.heading())));
+                    if (moved >= STUCK_DISTANCE_IN || turned >= STUCK_TURN_DEG) {
+                        lastProgressPose[0] = now;
+                        stuckTimer.reset();
+                        return false;
+                    }
+                    if (stuckTimer.seconds() >= STUCK_TIME_SEC) {
+                        stuckSkips++;
+                        lastStuckStep = stepName;
+                        follower.hold(now); // stop pushing; the next step takes over right away
+                        return true;
+                    }
+                    return false;
+                });
     }
 
     private Command faceHeadingCommand(double targetHeadingRad) {
