@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.opmodes.tests.pedroautos;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.pedropathing.algorithm.Foresight;
-import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -38,13 +36,11 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 @Autonomous(name = "Blue Audience Raydens Test", group = "autotest")
 public class blueaudienceraydenstest extends LinearOpMode {
 
-    // Tag ID range for hive tip check (swap to TAG_BLUE_SCORING_MIN/MAX if on the scoring wall).
+    // Tag ID range for Blue Audience hive tip check.
     private static final int MIN_TAG_ID = RobotConstants.TAG_BLUE_AUDIENCE_MIN;
     private static final int MAX_TAG_ID = RobotConstants.TAG_BLUE_AUDIENCE_MAX;
 
-    private static final int TOTAL_PATHS = 8;
-    // If fewer than this many seconds remain in auto, skip shooting and switch to max speed.
-    private static final double RUSH_TIME_REMAINING_SECONDS = 6.0;
+    private static final int TOTAL_PATHS = 6;
 
     // Stuck skip (path steps only): if the robot moves less than STUCK_DISTANCE_IN inches
     // (and turns less than STUCK_TURN_DEG) for STUCK_TIME_SEC, give up on that path and go to the next step.
@@ -53,19 +49,25 @@ public class blueaudienceraydenstest extends LinearOpMode {
     private static final double STUCK_TIME_SEC = 1.0;
     private static final double STUCK_TURN_DEG = 10.0;
 
+    // Anti-drift while shooting: stops Pedro hold() (which uses FLOAT) and pushes opposite
+    // any detected drift away from where the robot stopped to shoot.
+    private static final double SHOOT_DRIFT_DEADBAND_IN = 0.5;
+    private static final double SHOOT_DRIFT_HEADING_DEADBAND_DEG = 2.0;
+    private static final double SHOOT_DRIFT_KP = 0.12;        // drive power per inch of drift
+    private static final double SHOOT_DRIFT_TURN_KP = 0.5;    // turn power per radian of heading drift
+    private static final double SHOOT_DRIFT_MAX_POWER = 0.35; // cap so it never jerks while shooting
+
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    // Top wall (y ~ 133) facing -Y (-90 deg) toward the HIVE.
-    private final Pose start = poseFactory.of(83.5947, 132.8751, -90);
-    private final Pose path1 = poseFactory.of(83.5709, 129.7119, -90.4309);
-    private final Pose point2 = poseFactory.of(123.261, 132.2261, 3.6247);
-    private final Pose point3 = poseFactory.of(83.9686, 132.3989, 179.748);
-    private final Pose point4 = poseFactory.of(83.7987, 129.4661, 86.6854);
-    private final Pose point5 = poseFactory.of(127.9338, 102.048, -31.8498);
-    private final Pose point6 = poseFactory.of(83.9092, 132.6964, -34.8443);
-    private final Pose point7 = poseFactory.of(84.0869, 129.425, -86.8921);
-    private final Pose point8 = poseFactory.of(131.2453, 47.2067, 89.5322);
-    private final Pose point8Control1 = poseFactory.of(131.5976, 90.356, 0);
+    // Bottom wall (y ~ 11, audience side) facing +Y (+90 deg) toward the HIVE
+    // (180-degree rotational mirror of Red Scoring around field center (72, 72)).
+    private final Pose start = poseFactory.of(84.954, 10.6927, 90);
+    private final Pose path1 = poseFactory.of(84.9334, 14.8234, 90.286);
+    private final Pose point2 = poseFactory.of(95.0351, 35.2498, 63.6858);
+    private final Pose point3 = poseFactory.of(95.677, 15.5123, -88.1371);
+    private final Pose point4 = poseFactory.of(94.8109, 36.387, -87.624);
+    private final Pose point5 = poseFactory.of(85.1958, 15.5396, 65.2402);
+    private final Pose point6 = poseFactory.of(133.5087, 21.4167, 6.9358);
 
     // ---- Standalone mini PedroAutoBase state ----
     private Follower follower;
@@ -81,13 +83,6 @@ public class blueaudienceraydenstest extends LinearOpMode {
     private String lastStuckStep = "none";
     private boolean flowerDown = false;
     private boolean isShooting = false;
-    private boolean rushMode = false;
-
-    // Saved Foresight speed settings so rush mode does not permanently alter Constants.foresightConfig.
-    private Double savedMaxPathSpeed;
-    private Double savedMaxVelocityConstraint;
-    private Double savedMaxAccelerationConstraint;
-    private Double savedMaxBrakingPower;
 
     private final ElapsedTime matchTimer = new ElapsedTime();
     private final ElapsedTime stepTimer = new ElapsedTime();
@@ -96,33 +91,26 @@ public class blueaudienceraydenstest extends LinearOpMode {
     // ---- Autonomous routine ----
     public Command autoRoutine() {
         return sequential(
-                // Before Path 1: shoot preloaded balls (skips if < 6s left)
-                scanAndShootIfTimeCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
+                // Before pathing: check hive tag + fire preloaded balls
+                scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
 
-                // Path 1: turn on intake, then run Paths 1 through 4
-                intakeOnCommand(),
-                followStep(1, "Path 1 (Intake On)", path1()),
-                followStep(2, "Path 2", path2()),
-                followStep(3, "Path 3", path3()),
-                followStep(4, "Path 4", path4()),
+                // Path 1: just drive (no intake/flower change)
+                followStep(1, "Path 1", path1()),
 
-                // After Path 4: align heading and shoot again (skips if < 6s left)
-                faceHeadingIfTimeCommand(start.heading()),
-                scanAndShootIfTimeCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
-
-                // Path 5: turn on flower (lower flower + intake on), then run Paths 5 through 7
+                // Path 2: turn intake on and lower flower
                 flowerDownCommand(true),
-                followStep(5, "Path 5 (Flower Down)", path5()),
-                followStep(6, "Path 6", path6()),
-                followStep(7, "Path 7", path7()),
+                followStep(2, "Path 2 (Intake On + Flower Down)", path2()),
+                followStep(3, "Path 3 (Intake)", path3()),
+                followStep(4, "Path 4 (Intake)", path4()),
+                followStep(5, "Path 5 (Return to Shoot)", path5()),
 
-                // After Path 7: align heading and fire again (skips if < 6s left)
-                faceHeadingIfTimeCommand(start.heading()),
-                scanAndShootIfTimeCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
+                // Back at point5 (pose #6): align to HIVE, raise flower, check & fire again
+                faceHeadingCommand(start.heading()),
+                scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
 
-                // Path 8: raise flower, turn off intake, and drive to park
+                // Final path to point6 (pose #7): intake off and flower up
                 flowerDownCommand(false),
-                followStep(8, "Path 8 (Flower Up + Intake Off)", path8())
+                followStep(6, "Path 6 (Intake Off + Flower Up)", path6())
         );
     }
 
@@ -155,7 +143,6 @@ public class blueaudienceraydenstest extends LinearOpMode {
         if (follower == null) {
             throw new IllegalStateException("Constants.create(hardwareMap) returned null");
         }
-        saveForesightSpeedSettings();
         follower.setPose(start);
         follower.update();
 
@@ -179,7 +166,6 @@ public class blueaudienceraydenstest extends LinearOpMode {
                 setFlowerDown(false);
                 stepCounter = 0;
                 pathsCompleted = 0;
-                rushMode = false;
                 stepName = "Running";
 
                 Command routine = autoRoutine();
@@ -196,18 +182,12 @@ public class blueaudienceraydenstest extends LinearOpMode {
                 schedule(routine);
 
                 while (opModeIsActive()) {
-                    // Watch the auto clock: under 6 seconds left, switch to max speed immediately.
-                    if (!rushMode && isLowTime()) {
-                        enableMaxSpeed();
-                    }
-
                     updateSubsystems();
                     Scheduler.execute();
 
                     telemetry.addData("Paths completed", "%d / %d", pathsCompleted, TOTAL_PATHS);
                     telemetry.addData("Current step", "%d: %s (%.1f s)", stepCounter, stepName, stepTimer.seconds());
-                    telemetry.addData("Match time", "%.1f s (%.1f s left)", matchTimer.seconds(), timeRemaining());
-                    telemetry.addData("Rush mode (<6s)", rushMode ? "MAX SPEED" : "Normal");
+                    telemetry.addData("Match time", "%.1f s", matchTimer.seconds());
                     telemetry.addData("Flower", flowerDown ? "DOWN" : "UP");
                     telemetry.addData("Stuck skips", "%d (last: %s)", stuckSkips, lastStuckStep);
 
@@ -246,59 +226,11 @@ public class blueaudienceraydenstest extends LinearOpMode {
     }
 
     public Path path5() {
-        return Paths.line(point4, point5).tangent();
+        return Paths.line(point4, point5).reverseTangent();
     }
 
     public Path path6() {
-        return Paths.line(point5, point6).reverseTangent();
-    }
-
-    public Path path7() {
-        return Paths.line(point6, point7).tangent();
-    }
-
-    public Path path8() {
-        return Paths.curve(point7, point8Control1, point8).reverseTangent();
-    }
-
-    // ---- Time watcher & max speed helpers ----
-    private double timeRemaining() {
-        return Math.max(0.0, RobotConstants.AUTO_PERIOD_SECONDS - matchTimer.seconds());
-    }
-
-    private boolean isLowTime() {
-        return timeRemaining() < RUSH_TIME_REMAINING_SECONDS;
-    }
-
-    private void saveForesightSpeedSettings() {
-        if (follower != null && follower.algorithm() instanceof Foresight) {
-            ForesightConfig cfg = ((Foresight) follower.algorithm()).config;
-            savedMaxPathSpeed = cfg.maxPathSpeed.get();
-            savedMaxVelocityConstraint = cfg.maxVelocityConstraint.get();
-            savedMaxAccelerationConstraint = cfg.maxAccelerationConstraint.get();
-            savedMaxBrakingPower = cfg.maxBrakingPower.get();
-        }
-    }
-
-    private void enableMaxSpeed() {
-        rushMode = true;
-        if (follower != null && follower.algorithm() instanceof Foresight) {
-            ForesightConfig cfg = ((Foresight) follower.algorithm()).config;
-            cfg.maxPathSpeed.set(ForesightConfig.Constraint.NONE);
-            cfg.maxVelocityConstraint.set(ForesightConfig.Constraint.NONE);
-            cfg.maxAccelerationConstraint.set(ForesightConfig.Constraint.NONE);
-            cfg.maxBrakingPower.set(1.0);
-        }
-    }
-
-    private void restoreForesightSpeedSettings() {
-        if (follower != null && follower.algorithm() instanceof Foresight) {
-            ForesightConfig cfg = ((Foresight) follower.algorithm()).config;
-            if (savedMaxPathSpeed != null) cfg.maxPathSpeed.set(savedMaxPathSpeed);
-            if (savedMaxVelocityConstraint != null) cfg.maxVelocityConstraint.set(savedMaxVelocityConstraint);
-            if (savedMaxAccelerationConstraint != null) cfg.maxAccelerationConstraint.set(savedMaxAccelerationConstraint);
-            if (savedMaxBrakingPower != null) cfg.maxBrakingPower.set(savedMaxBrakingPower);
-        }
+        return Paths.line(point5, point6).tangent();
     }
 
     // ---- Standalone mini PedroAutoBase helpers ----
@@ -334,13 +266,6 @@ public class blueaudienceraydenstest extends LinearOpMode {
 
     private Command flowerDownCommand(boolean down) {
         return instant(() -> setFlowerDown(down));
-    }
-
-    private Command intakeOnCommand() {
-        return instant(() -> {
-            if (launcher != null) launcher.retractFeeder();
-            if (intake != null) intake.on();
-        });
     }
 
     private Command followStep(int step, String label, Path path) {
@@ -391,19 +316,10 @@ public class blueaudienceraydenstest extends LinearOpMode {
                 });
     }
 
-    private Command faceHeadingIfTimeCommand(double targetHeadingRad) {
+    private Command faceHeadingCommand(double targetHeadingRad) {
         ElapsedTime timer = new ElapsedTime();
-        boolean[] skip = {false};
-
         return new CommandBuilder()
                 .setStart(() -> {
-                    if (isLowTime()) {
-                        skip[0] = true;
-                        enableMaxSpeed();
-                        stepName = "Skip turn (<6s left)";
-                        return;
-                    }
-                    skip[0] = false;
                     stepName = String.format(Locale.US, "Face %.0f deg", Math.toDegrees(targetHeadingRad));
                     stepTimer.reset();
                     Pose current = follower.pose();
@@ -411,33 +327,29 @@ public class blueaudienceraydenstest extends LinearOpMode {
                     timer.reset();
                 })
                 .setDone(() -> {
-                    if (skip[0] || isLowTime()) {
-                        if (isLowTime()) enableMaxSpeed();
-                        return true;
-                    }
                     double headingErrorRad = Math.abs(Angle.error(follower.pose().heading(), targetHeadingRad));
                     return headingErrorRad < Math.toRadians(LauncherConfig.PEDRO_HEADING_TOLERANCE_DEG)
                             || timer.milliseconds() >= LauncherConfig.PEDRO_HEADING_TIMEOUT_MS;
+                })
+                .setEnd(endCondition -> {
+                    if (follower != null) follower.stop();
                 });
     }
 
-    private Command scanAndShootIfTimeCommand(int minTagId, int maxTagId, double scanSeconds) {
+    private Command scanAndShootCommand(int minTagId, int maxTagId, double scanSeconds) {
         ElapsedTime scanTimer = new ElapsedTime();
         ElapsedTime shootTimer = new ElapsedTime();
-        boolean[] skip = {false};
+        Pose[] shootAnchor = {null};
 
         Command scan = new CommandBuilder()
                 .setStart(() -> {
-                    if (isLowTime()) {
-                        skip[0] = true;
-                        enableMaxSpeed();
-                        stepName = "Skip shoot (<6s left)";
-                        return;
-                    }
-                    skip[0] = false;
                     stepName = "Scan + spinup";
                     stepTimer.reset();
                     isShooting = true;
+                    if (follower != null) {
+                        follower.stop();
+                        shootAnchor[0] = follower.pose();
+                    }
                     setFlowerDown(false);
                     if (intake != null) intake.off();
                     if (launcher != null) {
@@ -446,55 +358,31 @@ public class blueaudienceraydenstest extends LinearOpMode {
                     }
                     scanTimer.reset();
                 })
-                .setDone(() -> {
-                    if (skip[0]) return true;
-                    if (isLowTime()) {
-                        skip[0] = true;
-                        enableMaxSpeed();
-                        stepName = "Abort scan (<6s left)";
-                        return true;
-                    }
-                    return (vision != null && vision.isHiveTipped(minTagId, maxTagId))
-                            || scanTimer.seconds() >= scanSeconds;
-                });
+                .setExecute(() -> counterShootingDrift(shootAnchor[0]))
+                .setDone(() -> (vision != null && vision.isHiveTipped(minTagId, maxTagId))
+                        || scanTimer.seconds() >= scanSeconds);
 
         Command finishSpinup = new CommandBuilder()
                 .setStart(() -> {
-                    if (skip[0] || isLowTime()) {
-                        skip[0] = true;
-                        enableMaxSpeed();
-                        return;
-                    }
                     stepName = "Flywheel spinup";
                     stepTimer.reset();
                     if (launcher != null) launcher.spinUp();
                 })
-                .setDone(() -> {
-                    if (skip[0]) return true;
-                    if (isLowTime()) {
-                        skip[0] = true;
-                        enableMaxSpeed();
-                        stepName = "Abort spinup (<6s left)";
-                        return true;
-                    }
-                    return launcher == null || launcher.spinSeconds() >= LauncherConfig.SPINUP_SECONDS;
-                });
+                .setExecute(() -> counterShootingDrift(shootAnchor[0]))
+                .setDone(() -> launcher == null || launcher.spinSeconds() >= LauncherConfig.SPINUP_SECONDS);
 
         Command feedBalls = new CommandBuilder()
                 .setStart(() -> {
-                    if (skip[0] || isLowTime()) {
-                        skip[0] = true;
-                        enableMaxSpeed();
-                        return;
-                    }
                     stepName = "Shooting";
                     stepTimer.reset();
                     if (launcher != null) launcher.feed();
                     if (intake != null) intake.on();
                     shootTimer.reset();
                 })
-                .setDone(() -> skip[0] || shootTimer.seconds() >= LauncherConfig.SHOOT_TIME)
+                .setExecute(() -> counterShootingDrift(shootAnchor[0]))
+                .setDone(() -> shootTimer.seconds() >= LauncherConfig.SHOOT_TIME)
                 .setEnd(endCondition -> {
+                    if (follower != null) follower.stop();
                     if (launcher != null) {
                         launcher.stopFlywheel();
                         launcher.retractFeeder();
@@ -506,9 +394,44 @@ public class blueaudienceraydenstest extends LinearOpMode {
         return sequential(scan, finishSpinup, feedBalls);
     }
 
+    private void counterShootingDrift(Pose anchor) {
+        if (follower == null || anchor == null) return;
+        Pose now = follower.pose();
+        if (now == null) return;
+
+        double dx = now.x() - anchor.x();
+        double dy = now.y() - anchor.y();
+        double theta = now.heading();
+
+        // Robot-local drift: +forward = forward, +left = left.
+        double driftForward = dx * Math.cos(theta) + dy * Math.sin(theta);
+        double driftLeft = -dx * Math.sin(theta) + dy * Math.cos(theta);
+        double headingErrorRad = Angle.error(theta, anchor.heading());
+
+        // Push opposite the drift (in Pedro Mecanum: +forward = fwd, +strafe = left, +turn = CCW/left).
+        double fwdCmd = Math.abs(driftForward) > SHOOT_DRIFT_DEADBAND_IN
+                ? clamp(-driftForward * SHOOT_DRIFT_KP, -SHOOT_DRIFT_MAX_POWER, SHOOT_DRIFT_MAX_POWER)
+                : 0.0;
+        double strafeCmd = Math.abs(driftLeft) > SHOOT_DRIFT_DEADBAND_IN
+                ? clamp(-driftLeft * SHOOT_DRIFT_KP, -SHOOT_DRIFT_MAX_POWER, SHOOT_DRIFT_MAX_POWER)
+                : 0.0;
+        double turnCmd = Math.abs(Math.toDegrees(headingErrorRad)) > SHOOT_DRIFT_HEADING_DEADBAND_DEG
+                ? clamp(headingErrorRad * SHOOT_DRIFT_TURN_KP, -SHOOT_DRIFT_MAX_POWER, SHOOT_DRIFT_MAX_POWER)
+                : 0.0;
+
+        if (fwdCmd == 0.0 && strafeCmd == 0.0 && turnCmd == 0.0) {
+            follower.stop();
+        } else {
+            follower.manual(fwdCmd, strafeCmd, turnCmd);
+        }
+    }
+
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
     private void shutdown() {
         Scheduler.reset();
-        restoreForesightSpeedSettings();
         if (follower != null) follower.drivetrain.stop();
         if (flower != null) flower.setPower(0);
         if (launcher != null) launcher.stop();

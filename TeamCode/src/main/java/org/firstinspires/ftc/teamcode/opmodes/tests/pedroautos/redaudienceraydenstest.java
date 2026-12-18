@@ -36,11 +36,9 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 @Autonomous(name = "Red Audience Raydens Test", group = "autotest")
 public class redaudienceraydenstest extends LinearOpMode {
 
-    // Tag ID range for hive tip check (swap to TAG_RED_SCORING_MIN/MAX if on the scoring wall).
+    // Tag ID range for Red Audience hive tip detection.
     private static final int MIN_TAG_ID = RobotConstants.TAG_RED_AUDIENCE_MIN;
     private static final int MAX_TAG_ID = RobotConstants.TAG_RED_AUDIENCE_MAX;
-
-    private static final int TOTAL_PATHS = 6;
 
     // Stuck skip (path steps only): if the robot moves less than STUCK_DISTANCE_IN inches
     // (and turns less than STUCK_TURN_DEG) for STUCK_TIME_SEC, give up on that path and go to the next step.
@@ -49,16 +47,26 @@ public class redaudienceraydenstest extends LinearOpMode {
     private static final double STUCK_TIME_SEC = 1.0;
     private static final double STUCK_TURN_DEG = 10.0;
 
+    // Anti-drift while shooting: stops Pedro hold() (which uses FLOAT) and pushes opposite
+    // any detected drift away from where the robot stopped to shoot.
+    private static final double SHOOT_DRIFT_DEADBAND_IN = 0.5;
+    private static final double SHOOT_DRIFT_HEADING_DEADBAND_DEG = 2.0;
+    private static final double SHOOT_DRIFT_KP = 0.12;        // drive power per inch of drift
+    private static final double SHOOT_DRIFT_TURN_KP = 0.5;    // turn power per radian of heading drift
+    private static final double SHOOT_DRIFT_MAX_POWER = 0.35; // cap so it never jerks while shooting
+
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    // Top wall (y ~ 133) facing -Y (-90 deg) toward the HIVE.
-    private final Pose start = poseFactory.of(59.046, 133.3073, -90);
-    private final Pose path1 = poseFactory.of(59.0666, 129.1766, -89.714);
-    private final Pose point2 = poseFactory.of(48.9649, 108.7502, -116.3142);
-    private final Pose point3 = poseFactory.of(48.323, 128.4877, 91.8629);
-    private final Pose point4 = poseFactory.of(49.1891, 107.613, 92.376);
-    private final Pose point5 = poseFactory.of(58.8042, 128.4604, -114.7598);
-    private final Pose point6 = poseFactory.of(10.4913, 122.5833, -173.0642);
+    // Bottom wall (y ~ 8, audience side) facing +Y (+90 deg) toward the HIVE.
+    private final Pose start = poseFactory.of(61.3695, 8.1071, 90);
+    private final Pose path1 = poseFactory.of(61.3251, 11.8629, 90.6774);
+    private final Pose point2 = poseFactory.of(8.9047, 8.1022, -179.8869);
+    private final Pose point2Control1 = poseFactory.of(39.2745, 8.1622, 0);
+    private final Pose point3 = poseFactory.of(61.4582, 6.9177, -1.2911);
+    private final Pose point4 = poseFactory.of(61.3908, 10.8231, 90.9888);
+    private final Pose point5 = poseFactory.of(23.9833, 62.9943, 92.3413);
+    private final Pose point5Control1 = poseFactory.of(25.3151, 30.4226, 0);
+    private final Pose point6 = poseFactory.of(10, 98.62, 90);
 
     // ---- Standalone mini PedroAutoBase state ----
     private Follower follower;
@@ -68,7 +76,6 @@ public class redaudienceraydenstest extends LinearOpMode {
     private DcMotorEx flower;
 
     private int stepCounter = 0;
-    private int pathsCompleted = 0;
     private String stepName = "Init";
     private int stuckSkips = 0;
     private String lastStuckStep = "none";
@@ -76,32 +83,29 @@ public class redaudienceraydenstest extends LinearOpMode {
     private boolean isShooting = false;
 
     private final ElapsedTime matchTimer = new ElapsedTime();
-    private final ElapsedTime stepTimer = new ElapsedTime();
     private List<LynxModule> hubs;
 
     // ---- Autonomous routine ----
     public Command autoRoutine() {
         return sequential(
-                // Before pathing: check hive tag + fire preloaded balls
+                // Fire preloaded balls before starting Path 1
                 scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
 
-                // Path 1: just drive (no intake/flower change)
-                followStep(1, "Path 1", path1()),
+                // Turn intake on for Path 1 through Path 4
+                intakeOnCommand(),
+                followStep(1, "Path 1 (Intake On)", path1()),
+                followStep(2, "Path 2", path2()),
+                followStep(3, "Path 3", path3()),
+                followStep(4, "Path 4", path4()),
 
-                // Path 2: turn intake on and lower flower
-                flowerDownCommand(true),
-                followStep(2, "Path 2 (Intake On + Flower Down)", path2()),
-                followStep(3, "Path 3 (Intake)", path3()),
-                followStep(4, "Path 4 (Intake)", path4()),
-                followStep(5, "Path 5 (Return to Shoot)", path5()),
-
-                // Back at point5 (pose #6): align to HIVE, raise flower, check & fire again
+                // Align heading and launch again after Path 4
                 faceHeadingCommand(start.heading()),
                 scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
 
-                // Final path to point6 (pose #7): intake off and flower up
-                flowerDownCommand(false),
-                followStep(6, "Path 6 (Intake Off + Flower Up)", path6())
+                // Turn intake off for Path 5 and finish the rest
+                intakeOffCommand(),
+                followStep(5, "Path 5 (Intake Off)", path5()),
+                followStep(6, "Path 6", path6())
         );
     }
 
@@ -151,21 +155,16 @@ public class redaudienceraydenstest extends LinearOpMode {
             }
 
             matchTimer.reset();
-            stepTimer.reset();
 
             if (opModeIsActive()) {
                 setFlowerDown(false);
                 stepCounter = 0;
-                pathsCompleted = 0;
                 stepName = "Running";
 
                 Command routine = autoRoutine();
                 if (RobotConstants.AUTO_START_DELAY_SECONDS > 0) {
                     routine = sequential(
-                            instant(() -> {
-                                stepName = "Start delay";
-                                stepTimer.reset();
-                            }),
+                            instant(() -> stepName = "Start delay"),
                             waitMs(RobotConstants.AUTO_START_DELAY_SECONDS * 1000.0),
                             routine
                     );
@@ -176,8 +175,7 @@ public class redaudienceraydenstest extends LinearOpMode {
                     updateSubsystems();
                     Scheduler.execute();
 
-                    telemetry.addData("Paths completed", "%d / %d", pathsCompleted, TOTAL_PATHS);
-                    telemetry.addData("Current step", "%d: %s (%.1f s)", stepCounter, stepName, stepTimer.seconds());
+                    telemetry.addData("Step", "%d: %s", stepCounter, stepName);
                     telemetry.addData("Match time", "%.1f s", matchTimer.seconds());
                     telemetry.addData("Flower", flowerDown ? "DOWN" : "UP");
                     telemetry.addData("Stuck skips", "%d (last: %s)", stuckSkips, lastStuckStep);
@@ -205,7 +203,7 @@ public class redaudienceraydenstest extends LinearOpMode {
     }
 
     public Path path2() {
-        return Paths.line(path1, point2).tangent();
+        return Paths.curve(path1, point2Control1, point2).tangent();
     }
 
     public Path path3() {
@@ -213,15 +211,15 @@ public class redaudienceraydenstest extends LinearOpMode {
     }
 
     public Path path4() {
-        return Paths.line(point3, point4).reverseTangent();
+        return Paths.line(point3, point4).tangent();
     }
 
     public Path path5() {
-        return Paths.line(point4, point5).reverseTangent();
+        return Paths.curve(point4, point5Control1, point5).tangent();
     }
 
     public Path path6() {
-        return Paths.line(point5, point6).tangent();
+        return Paths.line(point5, point6).linear(point5, point6);
     }
 
     // ---- Standalone mini PedroAutoBase helpers ----
@@ -255,8 +253,17 @@ public class redaudienceraydenstest extends LinearOpMode {
         }
     }
 
-    private Command flowerDownCommand(boolean down) {
-        return instant(() -> setFlowerDown(down));
+    private Command intakeOnCommand() {
+        return instant(() -> {
+            if (launcher != null) launcher.retractFeeder();
+            if (intake != null) intake.on();
+        });
+    }
+
+    private Command intakeOffCommand() {
+        return instant(() -> {
+            if (intake != null) intake.off();
+        });
     }
 
     private Command followStep(int step, String label, Path path) {
@@ -264,10 +271,8 @@ public class redaudienceraydenstest extends LinearOpMode {
                 instant(() -> {
                     stepCounter = step;
                     stepName = label;
-                    stepTimer.reset();
                 }),
-                followOrSkipIfStuck(path),
-                instant(() -> pathsCompleted = step)
+                followOrSkipIfStuck(path)
         );
     }
 
@@ -312,7 +317,6 @@ public class redaudienceraydenstest extends LinearOpMode {
         return new CommandBuilder()
                 .setStart(() -> {
                     stepName = String.format(Locale.US, "Face %.0f deg", Math.toDegrees(targetHeadingRad));
-                    stepTimer.reset();
                     Pose current = follower.pose();
                     follower.hold(new Pose(current.x(), current.y(), targetHeadingRad));
                     timer.reset();
@@ -321,18 +325,25 @@ public class redaudienceraydenstest extends LinearOpMode {
                     double headingErrorRad = Math.abs(Angle.error(follower.pose().heading(), targetHeadingRad));
                     return headingErrorRad < Math.toRadians(LauncherConfig.PEDRO_HEADING_TOLERANCE_DEG)
                             || timer.milliseconds() >= LauncherConfig.PEDRO_HEADING_TIMEOUT_MS;
+                })
+                .setEnd(endCondition -> {
+                    if (follower != null) follower.stop();
                 });
     }
 
     private Command scanAndShootCommand(int minTagId, int maxTagId, double scanSeconds) {
         ElapsedTime scanTimer = new ElapsedTime();
         ElapsedTime shootTimer = new ElapsedTime();
+        Pose[] shootAnchor = {null};
 
         Command scan = new CommandBuilder()
                 .setStart(() -> {
                     stepName = "Scan + spinup";
-                    stepTimer.reset();
                     isShooting = true;
+                    if (follower != null) {
+                        follower.stop();
+                        shootAnchor[0] = follower.pose();
+                    }
                     setFlowerDown(false);
                     if (intake != null) intake.off();
                     if (launcher != null) {
@@ -341,27 +352,29 @@ public class redaudienceraydenstest extends LinearOpMode {
                     }
                     scanTimer.reset();
                 })
+                .setExecute(() -> counterShootingDrift(shootAnchor[0]))
                 .setDone(() -> (vision != null && vision.isHiveTipped(minTagId, maxTagId))
                         || scanTimer.seconds() >= scanSeconds);
 
         Command finishSpinup = new CommandBuilder()
                 .setStart(() -> {
                     stepName = "Flywheel spinup";
-                    stepTimer.reset();
                     if (launcher != null) launcher.spinUp();
                 })
+                .setExecute(() -> counterShootingDrift(shootAnchor[0]))
                 .setDone(() -> launcher == null || launcher.spinSeconds() >= LauncherConfig.SPINUP_SECONDS);
 
         Command feedBalls = new CommandBuilder()
                 .setStart(() -> {
                     stepName = "Shooting";
-                    stepTimer.reset();
                     if (launcher != null) launcher.feed();
                     if (intake != null) intake.on();
                     shootTimer.reset();
                 })
+                .setExecute(() -> counterShootingDrift(shootAnchor[0]))
                 .setDone(() -> shootTimer.seconds() >= LauncherConfig.SHOOT_TIME)
                 .setEnd(endCondition -> {
+                    if (follower != null) follower.stop();
                     if (launcher != null) {
                         launcher.stopFlywheel();
                         launcher.retractFeeder();
@@ -371,6 +384,42 @@ public class redaudienceraydenstest extends LinearOpMode {
                 });
 
         return sequential(scan, finishSpinup, feedBalls);
+    }
+
+    private void counterShootingDrift(Pose anchor) {
+        if (follower == null || anchor == null) return;
+        Pose now = follower.pose();
+        if (now == null) return;
+
+        double dx = now.x() - anchor.x();
+        double dy = now.y() - anchor.y();
+        double theta = now.heading();
+
+        // Robot-local drift: +forward = forward, +left = left.
+        double driftForward = dx * Math.cos(theta) + dy * Math.sin(theta);
+        double driftLeft = -dx * Math.sin(theta) + dy * Math.cos(theta);
+        double headingErrorRad = Angle.error(theta, anchor.heading());
+
+        // Push opposite the drift (in Pedro Mecanum: +forward = fwd, +strafe = left, +turn = CCW/left).
+        double fwdCmd = Math.abs(driftForward) > SHOOT_DRIFT_DEADBAND_IN
+                ? clamp(-driftForward * SHOOT_DRIFT_KP, -SHOOT_DRIFT_MAX_POWER, SHOOT_DRIFT_MAX_POWER)
+                : 0.0;
+        double strafeCmd = Math.abs(driftLeft) > SHOOT_DRIFT_DEADBAND_IN
+                ? clamp(-driftLeft * SHOOT_DRIFT_KP, -SHOOT_DRIFT_MAX_POWER, SHOOT_DRIFT_MAX_POWER)
+                : 0.0;
+        double turnCmd = Math.abs(Math.toDegrees(headingErrorRad)) > SHOOT_DRIFT_HEADING_DEADBAND_DEG
+                ? clamp(headingErrorRad * SHOOT_DRIFT_TURN_KP, -SHOOT_DRIFT_MAX_POWER, SHOOT_DRIFT_MAX_POWER)
+                : 0.0;
+
+        if (fwdCmd == 0.0 && strafeCmd == 0.0 && turnCmd == 0.0) {
+            follower.stop();
+        } else {
+            follower.manual(fwdCmd, strafeCmd, turnCmd);
+        }
+    }
+
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     private void shutdown() {
