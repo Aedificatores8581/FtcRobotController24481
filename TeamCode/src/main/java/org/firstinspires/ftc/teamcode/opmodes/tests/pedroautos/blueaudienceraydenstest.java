@@ -42,11 +42,11 @@ public class blueaudienceraydenstest extends LinearOpMode {
 
     private static final int TOTAL_PATHS = 6;
 
-    // Stuck skip (path steps only): if the robot moves less than STUCK_DISTANCE_IN inches
+    // Stuck skip (non-final path steps only): if the robot moves less than STUCK_DISTANCE_IN inches
     // (and turns less than STUCK_TURN_DEG) for STUCK_TIME_SEC, give up on that path and go to the next step.
-    // Shooting / scanning / turn-to-face steps never use this, so the robot still stays still to shoot.
+    // Shooting / scanning / turn-to-face / final park steps never use this.
     private static final double STUCK_DISTANCE_IN = 1.0;
-    private static final double STUCK_TIME_SEC = 1.0;
+    private static final double STUCK_TIME_SEC = 1.5;
     private static final double STUCK_TURN_DEG = 10.0;
 
     // Anti-drift while shooting: stops Pedro hold() (which uses FLOAT) and pushes opposite
@@ -80,7 +80,7 @@ public class blueaudienceraydenstest extends LinearOpMode {
     private int pathsCompleted = 0;
     private String stepName = "Init";
     private int stuckSkips = 0;
-    private String lastStuckStep = "none";
+    private String stuckStepsLog = "none";
     private boolean flowerDown = false;
     private boolean isShooting = false;
 
@@ -91,8 +91,8 @@ public class blueaudienceraydenstest extends LinearOpMode {
     // ---- Autonomous routine ----
     public Command autoRoutine() {
         return sequential(
-                // Before pathing: check hive tag + fire preloaded balls
-                scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
+                // Shot #1: scan hive tag + spin up flywheel, fire preloaded balls, keep flywheel spinning
+                scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME, true),
 
                 // Path 1: just drive (no intake/flower change)
                 followStep(1, "Path 1", path1()),
@@ -104,13 +104,13 @@ public class blueaudienceraydenstest extends LinearOpMode {
                 followStep(4, "Path 4 (Intake)", path4()),
                 followStep(5, "Path 5 (Return to Shoot)", path5()),
 
-                // Back at point5 (pose #6): align to HIVE, raise flower, check & fire again
+                // Back at point5 (pose #6): align to HIVE, raise flower, and fire Shot #2 immediately
                 faceHeadingCommand(start.heading()),
-                scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME),
+                shootImmediatelyCommand(false),
 
-                // Final path to point6 (pose #7): intake off and flower up
+                // Final path to point6 (pose #7): intake off and flower up (never stuck-skip final park)
                 flowerDownCommand(false),
-                followStep(6, "Path 6 (Intake Off + Flower Up)", path6())
+                followParkStep(6, "Path 6 (Intake Off + Flower Up)", path6())
         );
     }
 
@@ -189,7 +189,7 @@ public class blueaudienceraydenstest extends LinearOpMode {
                     telemetry.addData("Current step", "%d: %s (%.1f s)", stepCounter, stepName, stepTimer.seconds());
                     telemetry.addData("Match time", "%.1f s", matchTimer.seconds());
                     telemetry.addData("Flower", flowerDown ? "DOWN" : "UP");
-                    telemetry.addData("Stuck skips", "%d (last: %s)", stuckSkips, lastStuckStep);
+                    telemetry.addData("Stuck skips", "%d (%s)", stuckSkips, stuckStepsLog);
 
                     Pose pose = follower.pose();
                     if (pose != null) {
@@ -240,6 +240,9 @@ public class blueaudienceraydenstest extends LinearOpMode {
                 hub.clearBulkCache();
             }
         }
+        if (flower != null) {
+            flower.setPower(flowerDown ? LauncherConfig.FLOWER_LOWER_POWER : LauncherConfig.FLOWER_HOLD_POWER);
+        }
         if (follower != null) follower.update();
         if (launcher != null) launcher.update();
         if (intake != null) intake.update();
@@ -280,6 +283,21 @@ public class blueaudienceraydenstest extends LinearOpMode {
         );
     }
 
+    // Final park path: never abort early with stuck-skip, and wait until Foresight finishes settling at the endpoint.
+    private Command followParkStep(int step, String label, Path path) {
+        return sequential(
+                instant(() -> {
+                    stepCounter = step;
+                    stepName = label;
+                    stepTimer.reset();
+                }),
+                new CommandBuilder()
+                        .setStart(() -> follower.follow(path))
+                        .setDone(() -> !follower.isBusy()),
+                instant(() -> pathsCompleted = step)
+        );
+    }
+
     // Like PedroCommands.follow, but ends early if the robot is stuck (see STUCK_* constants).
     private Command followOrSkipIfStuck(Path path) {
         ElapsedTime stuckTimer = new ElapsedTime();
@@ -308,7 +326,9 @@ public class blueaudienceraydenstest extends LinearOpMode {
                     }
                     if (stuckTimer.seconds() >= STUCK_TIME_SEC) {
                         stuckSkips++;
-                        lastStuckStep = stepName;
+                        stuckStepsLog = "none".equals(stuckStepsLog)
+                                ? stepName
+                                : stuckStepsLog + ", " + stepName;
                         follower.hold(now); // stop pushing; the next step takes over right away
                         return true;
                     }
@@ -336,7 +356,7 @@ public class blueaudienceraydenstest extends LinearOpMode {
                 });
     }
 
-    private Command scanAndShootCommand(int minTagId, int maxTagId, double scanSeconds) {
+    private Command scanAndShootCommand(int minTagId, int maxTagId, double scanSeconds, boolean keepFlywheelSpinning) {
         ElapsedTime scanTimer = new ElapsedTime();
         ElapsedTime shootTimer = new ElapsedTime();
         Pose[] shootAnchor = {null};
@@ -384,7 +404,7 @@ public class blueaudienceraydenstest extends LinearOpMode {
                 .setEnd(endCondition -> {
                     if (follower != null) follower.stop();
                     if (launcher != null) {
-                        launcher.stopFlywheel();
+                        if (!keepFlywheelSpinning) launcher.stopFlywheel();
                         launcher.retractFeeder();
                     }
                     if (intake != null) intake.off();
@@ -392,6 +412,41 @@ public class blueaudienceraydenstest extends LinearOpMode {
                 });
 
         return sequential(scan, finishSpinup, feedBalls);
+    }
+
+    // Immediate shot without waiting on scan or spinup (flywheel is already spinning from Shot #1).
+    private Command shootImmediatelyCommand(boolean keepFlywheelSpinning) {
+        ElapsedTime shootTimer = new ElapsedTime();
+        Pose[] shootAnchor = {null};
+
+        return new CommandBuilder()
+                .setStart(() -> {
+                    stepName = "Shooting (hot flywheel)";
+                    stepTimer.reset();
+                    isShooting = true;
+                    if (follower != null) {
+                        follower.stop();
+                        shootAnchor[0] = follower.pose();
+                    }
+                    setFlowerDown(false);
+                    if (launcher != null) {
+                        launcher.spinUp(); // no-op if already spinning
+                        launcher.feed();
+                    }
+                    if (intake != null) intake.on();
+                    shootTimer.reset();
+                })
+                .setExecute(() -> counterShootingDrift(shootAnchor[0]))
+                .setDone(() -> shootTimer.seconds() >= LauncherConfig.SHOOT_TIME)
+                .setEnd(endCondition -> {
+                    if (follower != null) follower.stop();
+                    if (launcher != null) {
+                        if (!keepFlywheelSpinning) launcher.stopFlywheel();
+                        launcher.retractFeeder();
+                    }
+                    if (intake != null) intake.off();
+                    isShooting = false;
+                });
     }
 
     private void counterShootingDrift(Pose anchor) {

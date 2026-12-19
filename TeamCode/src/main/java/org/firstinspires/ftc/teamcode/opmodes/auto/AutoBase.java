@@ -27,6 +27,7 @@ import org.firstinspires.ftc.teamcode.RobotConstants;
 public abstract class AutoBase extends LinearOpMode {
 
     protected Robot robot;
+    private DcMotor flower;
 
     private final ElapsedTime matchTimer = new ElapsedTime();
     private String step = "init";
@@ -42,23 +43,28 @@ public abstract class AutoBase extends LinearOpMode {
         robot.init();
         brakeFlower();
 
-        // Live telemetry during INIT so you can check pose, tags and warnings before START.
-        setStep("waiting for START");
-        while (opModeInInit()) {
-            telemetry.addData("Status", "INIT done. Keep the robot still.");
-            tick();
-        }
-        matchTimer.reset();
+        try {
+            // Live telemetry during INIT so you can check pose, tags and warnings before START.
+            setStep("waiting for START");
+            while (opModeInInit()) {
+                telemetry.addData("Status", "INIT done. Keep the robot still.");
+                tick();
+            }
+            matchTimer.reset();
 
-        if (opModeIsActive()) {
-            setStep("start delay");
-            waitSeconds(RobotConstants.AUTO_START_DELAY_SECONDS); // alliance delay
-            runRoutine();
-            setStep(String.format("done at %.1fs", matchTimer.seconds()));
+            if (opModeIsActive()) {
+                setStep("start delay");
+                waitSeconds(RobotConstants.AUTO_START_DELAY_SECONDS); // alliance delay
+                runRoutine();
+                setStep(String.format("done at %.1fs", matchTimer.seconds()));
+            }
+        } finally {
+            robot.stop();
+            if (flower != null) {
+                flower.setPower(0);
+            }
+            telemetry.update(); // send the last log lines to Dashboard
         }
-
-        robot.stop();
-        telemetry.update(); // send the last log lines to Dashboard
     }
 
     // ---- Steps ----
@@ -164,24 +170,28 @@ public abstract class AutoBase extends LinearOpMode {
 
     // ---- Helpers ----
 
-    /** The flower works like a gate. Brake keeps it from dropping while auto never powers it. */
+    /** The flower works like a gate. Brake + FLOWER_HOLD_POWER keeps it held up during auto. */
     private void brakeFlower() {
-        DcMotor flower = hardwareMap.tryGet(DcMotor.class, RobotConstants.FLOWER_MOTOR);
+        flower = hardwareMap.tryGet(DcMotor.class, RobotConstants.FLOWER_MOTOR);
         if (flower == null) {
-            log("Flower not in config, skipped brake");
+            log("Flower not in config, skipped hold");
             return;
         }
+        flower.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         flower.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        flower.setPower(0);
-        log("Flower OK (brake)");
+        flower.setPower(LauncherConfig.FLOWER_HOLD_POWER);
+        log(String.format("Flower OK (brake, hold=%.2f)", LauncherConfig.FLOWER_HOLD_POWER));
     }
 
     private double distanceFrom(double startX, double startY) {
         return Math.hypot(robot.odo.getXInches() - startX, robot.odo.getYInches() - startY);
     }
 
-    /** One pass of the loop: show the match time and let every subsystem update. */
+    /** One pass of the loop: keep flower held, show the match time and let every subsystem update. */
     private void tick() {
+        if (flower != null) {
+            flower.setPower(LauncherConfig.FLOWER_HOLD_POWER);
+        }
         telemetry.addData("Step", step);
         telemetry.addData("Match time", "%.1f s", matchTimer.seconds());
         telemetry.addData("Last shot", lastShot);
