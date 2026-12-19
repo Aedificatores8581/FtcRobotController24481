@@ -80,7 +80,7 @@ public class Vision implements Subsystem {
     }
 
     private String visibleTagIds() {
-        if (!hasTarget()) return "none";
+        if (!hasTarget() || result.getFiducialResults() == null) return "none";
         StringBuilder ids = new StringBuilder();
         for (LLResultTypes.FiducialResult fr : result.getFiducialResults()) {
             if (ids.length() > 0) ids.append(", ");
@@ -222,6 +222,19 @@ public class Vision implements Subsystem {
         limelight.pipelineSwitch(pipeline);
     }
 
+    /** Current-frame vertical angle for one CELL only. Never reuse aim history from another pose. */
+    public double cellElevationDegrees(int minId, int maxId) {
+        if (!hasTarget() || result.getFiducialResults() == null) return Double.NaN;
+        List<Double> angles = new ArrayList<>(4);
+        for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+            int id = tag.getFiducialId();
+            if (id >= minId && id <= maxId && Double.isFinite(tag.getTargetYDegrees())) {
+                angles.add(tag.getTargetYDegrees());
+            }
+        }
+        return angles.isEmpty() ? Double.NaN : median(angles);
+    }
+
     /**
      * True if a tag in [minId, maxId] is in view right now.
      * Use the RobotConstants.TAG_*_SCORING/AUDIENCE_MIN/MAX ranges (red and blue, both mapped).
@@ -229,7 +242,7 @@ public class Vision implements Subsystem {
     public boolean isHiveTipped(int minId, int maxId) {
         tipped = false;
 
-        if (hasTarget()) {
+        if (hasTarget() && result.getFiducialResults() != null) {
             for (LLResultTypes.FiducialResult fr : result.getFiducialResults()) {
                 int id = fr.getFiducialId();
                 if (id >= minId && id <= maxId) {
@@ -244,5 +257,8 @@ public class Vision implements Subsystem {
 
     @Override
     public void stop() {
+        if (limelight != null) {
+            limelight.stop();
+        }
     }
 }
