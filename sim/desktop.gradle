@@ -1,0 +1,39 @@
+// Opt-in init script only. Never add desktop mocks to the Android source sets.
+gradle.projectsEvaluated {
+    def team = gradle.rootProject.project(':TeamCode')
+    def dir = team.rootProject.file('sim')
+    def output = new File(dir, 'build')
+    def robot = team.tasks.named('compileDebugJavaWithJavac').get()
+    def runtime = team.configurations.debugRuntimeClasspath.incoming.artifactView {
+        attributes.attribute(Attribute.of('artifactType', String), 'android-classes-jar')
+    }.files
+    def cp = team.files(robot.destinationDirectory, runtime, team.android.bootClasspath)
+    // Only Ivy's waitMs reads wall time directly. Substitute a virtual timer in a
+    // build-only source copy so the full 30 seconds can be simulated in one pass.
+    def sourceCopy = team.tasks.register('pedroSimSource', Copy) {
+        from(team.file('src/main/java/org/firstinspires/ftc/teamcode/opmodes/tests/pedroautos'))
+        include 'RedAudience*.java'
+        into new File(output, 'generated')
+        filter { line -> line.replace('import static com.pedropathing.ivy.commands.Commands.waitMs;',
+                                      'import static desktop.Simulation.waitMs;') }
+    }
+    def mocks = team.tasks.register('pedroSimMocks', JavaCompile) {
+        source new File(dir, 'mocks')
+        destinationDirectory.set(new File(output, 'mocks'))
+        classpath = team.files()
+        options.release.set(17)
+    }
+    team.tasks.register('compilePedroSim', JavaCompile) {
+        dependsOn robot, sourceCopy, mocks
+        source new File(output, 'generated'), new File(dir, 'java')
+        destinationDirectory.set(new File(output, 'classes'))
+        classpath = cp
+        options.compilerArgs += ['-proc:none']
+        options.encoding = 'UTF-8'
+        def manifest = new File(output, 'classpath.txt')
+        outputs.file(manifest)
+        doLast {
+            manifest.text = team.files(mocks.get().destinationDirectory, destinationDirectory, cp).asPath
+        }
+    }
+}

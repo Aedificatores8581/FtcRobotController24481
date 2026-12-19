@@ -1,0 +1,81 @@
+:root { color-scheme:dark; font:14px/1.4 system-ui,sans-serif; background:#10161e; color:#edf2fa; --line:#303c4a; --green:#58e5be; --dim:#a1b2c5 }
+* { box-sizing:border-box }
+body, h1, h2, p { margin:0 }
+header,.tools,header strong,h2,footer,form label,.metrics,.telemetry { display:flex; align-items:center; gap:10px }
+header { height:60px; padding:0 22px; background:#10161e; border-bottom:1px solid var(--line); gap:24px }
+header strong { font-size:17px }
+b { background:#cd354a; color:white; font:bold 14px monospace; padding:6px 9px; transform:skew(-8deg) }
+header span,small,#clock,#time,.telemetry,#systems { font:12px ui-monospace,monospace; color:var(--dim) }
+header small,#record,#jump { margin-left:auto }
+main { display:grid; grid-template-columns:minmax(0,1fr) 344px; height:calc(100dvh - 60px) }
+#stage,aside { display:flex; flex-direction:column; min-height:0; min-width:0 }
+#stage>.tools,.transport { padding:12px 18px }
+#stage>.tools { background:#141c26 }
+.tools { gap:7px; flex-wrap:wrap }
+button,input,select { font:inherit; color:inherit; border:1px solid var(--line); border-radius:7px; background:#1f2a37; padding:7px 10px; accent-color:var(--green) }
+button,select,summary,input[type=range] { cursor:pointer; font-size:13px }
+button:hover,button.chosen,select:hover { border-color:var(--green); color:var(--green) }
+.primary { background:var(--green); color:#102b26; border-color:transparent; font-weight:700 }
+.primary:hover { background:#98ffdd; color:#102b26 }
+:disabled { opacity:.48; cursor:default }
+label { font-size:13px; color:#c2cfde }
+input[type=checkbox]{ vertical-align:middle }
+#viewport { flex:1; min-height:0; position:relative; overflow:hidden; background:#141c26 }
+#field { display:block; width:100%; height:100%; touch-action:none }
+#viewport>div { position:absolute; pointer-events:none; padding:8px 12px; border-radius:8px; background:#10161ed9 }
+.hud { top:4px; left:18px; max-width:72% }
+.hud small,#clock,h2 small { color:var(--green) }
+h1 { font-size:clamp(15px,1.6vw,22px); font-weight:600; margin:3px 0 6px }
+#clock { top:4px; right:18px; font-size:18px }
+#legend,#hint { bottom:10px; font-size:12px; color:#c6d4e4 }
+#legend { left:18px }
+#hint { right:18px }
+i { display:inline-block; background:var(--green); height:2px; width:16px; vertical-align:middle }
+i+i { background:white }
+#warning { bottom:50px; left:18px; color:#ffb380; font-size:13px }
+#warning:empty,#error:empty { display:none }
+.telemetry { padding:11px 18px; justify-content:space-between; border-block:1px solid var(--line); flex-wrap:wrap; font-size:11px }
+.telemetry strong { display:block; margin-top:4px; font-size:15px; color:#e7eef6 }
+#ticks { height:5px; position:relative; margin:0 8px; background:#2b3644; border-radius:4px }
+#ticks span { position:absolute; height:5px; background:#5d8099; border-left:2px solid #10161e }
+#ticks .feed { background:#ffbe49 }
+#timeline { width:100%; margin:0 0 9px; padding:0 }
+#jump { max-width:44% }
+#play { min-width:69px }
+aside { background:#161f2a; border-left:1px solid var(--line) }
+#scroll { overflow:auto; padding:18px }
+h2 { font-size:16px; margin-bottom:12px; justify-content:space-between }
+.metrics { gap:6px; margin-bottom:8px }
+.metrics>* { font-size:11px; padding:8px 6px; text-align:left; flex:1; min-width:0; background:#212d3b; border-radius:7px; color:var(--dim) }
+.metrics strong { display:block; font-size:14px; color:white; margin-top:3px }
+.metrics .risk strong,#error { color:#ffb380 }
+#result { font-size:13px; color:var(--green) }
+p { font-size:12px; color:var(--dim); margin:9px 0 22px }
+details { border-top:1px solid var(--line); padding:12px 0 }
+summary { font-weight:600; list-style-position:inside }
+summary::marker { color:var(--dim) }
+form label { justify-content:space-between; margin-top:10px }
+form input, form select { max-width:51%; padding:6px 7px; font:13px system-ui }
+form input { width:86px; text-align:right; font-variant-numeric:tabular-nums }
+form { margin-bottom:14px }
+footer { margin-top:auto; border-top:1px solid var(--line); padding:15px 18px; display:block }
+footer button { padding:11px 16px }
+#run { flex:1 }
+#error { padding-bottom:10px; font-size:13px }
+@media (max-width:1000px) {
+  main { grid-template-columns:minmax(0,1fr) 305px }
+  #hint,header span { display:none }
+  #jump { max-width:36% }
+}
+@media (max-width:800px) {
+  main { display:block; height:auto }
+  #stage { height:max(660px,92dvh) }
+  #scroll { overflow:visible }
+  footer { position:sticky; bottom:0; background:#161f2a }
+  header { padding:0 12px; gap:6px }
+  header small { font-size:10px }
+  .hud { left:5px }
+  #clock { right:5px; font-size:14px }
+  #systems { font-size:10px }
+  #jump { max-width:100% }
+}

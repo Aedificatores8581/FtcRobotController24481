@@ -1,0 +1,17 @@
+{
+  "name": "team-24481-pedro-sim",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "compile": "cd .. && ./gradlew -q -I sim/desktop.gradle :TeamCode:compilePedroSim",
+    "model": "node model.mjs",
+    "prestart": "npm run compile && npm run model",
+    "start": "node server.mjs",
+    "pretest": "npm run compile",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

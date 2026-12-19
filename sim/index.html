@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>24481 / Pedro field lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">{"imports":{"three":"/three.js"}}</script>
+</head>
+<body>
+  <header>
+    <strong><b>24481</b> &nbsp; Pedro field lab</strong>
+    <span>BIOBUZZ &nbsp; / &nbsp; RED AUDIENCE</span>
+    <small id="model">Preparing field…</small>
+  </header>
+  <main>
+    <section id="stage" aria-label="3D replay">
+      <div class="tools">
+        <div id="cameras">
+          <button data-view="overview" class="chosen">Orbit</button>
+          <button data-view="plan">Top</button>
+          <button data-view="follow">Follow</button>
+          <button data-view="front">Bar</button>
+        </div>
+        <label><input type="checkbox" id="path" checked> Paths</label>
+        <label><input type="checkbox" id="labels" checked> Labels</label>
+        <button id="record" disabled>Record</button>
+      </div>
+      <div id="viewport">
+        <canvas id="field" aria-label="BIOBUZZ field. Drag to orbit, scroll to zoom."></canvas>
+        <div class="hud">
+          <small id="route">PEDRO / IVY</small>
+          <h1 id="step">Preparing replay…</h1>
+          <div id="systems"></div>
+        </div>
+        <div id="clock"></div>
+        <div id="legend"><i></i> Simulated &nbsp; <i></i> Pedro estimate</div>
+        <div id="hint">Drag to orbit · Scroll to zoom</div>
+        <div id="warning"></div>
+      </div>
+      <div class="telemetry" id="telemetry"></div>
+      <div class="transport">
+        <div id="ticks"></div>
+        <input id="timeline" type="range" min="0" step=".001" max="30" value="0" aria-label="Simulation time">
+        <div class="tools">
+          <button id="restart" title="Restart replay">↺</button>
+          <button id="play" class="primary" disabled>Play</button>
+          <output id="time">0 / 30 s</output>
+          <select id="rate" aria-label="Playback speed">
+            <option value=".25">¼×</option><option value=".5">½×</option>
+            <option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option>
+          </select>
+          <select id="jump" aria-label="Jump to step"><option>Jump to step…</option></select>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div id="scroll">
+        <h2>Run summary</h2>
+        <div id="result" aria-live="polite">Running the autonomous routine…</div>
+        <p>Tip 1 assumes a successful preload. Tip 2 needs all 8 far pollen. Shots, pickups and hive motion are illustrative.</p>
+        <h2>Tuning <small>SIM ONLY</small></h2>
+        <form id="tune"></form>
+        <div class="tools">
+          <button id="save">Save profile</button>
+          <button id="open">Load</button>
+          <input type="file" accept=".json" id="file" hidden>
+          <button id="csv" disabled>Trace CSV</button>
+        </div>
+        <p>No writes to TeamCode or hardware. Distances in inches, origin at the audience-left corner. Gaps use a conservative body envelope, excluding the extended bar. The partner is a hypothetical footprint, not a prediction.</p>
+      </div>
+      <footer>
+        <div role="alert" id="error"></div>
+        <div class="tools">
+          <button id="reset">Reset</button>
+          <button id="run" class="primary">Run simulation</button>
+        </div>
+      </footer>
+    </aside>
+  </main>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>
