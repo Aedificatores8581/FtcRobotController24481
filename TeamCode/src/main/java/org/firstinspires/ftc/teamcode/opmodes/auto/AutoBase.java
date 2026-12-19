@@ -2,9 +2,11 @@ package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.LauncherConfig;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.RobotConstants;
@@ -27,7 +29,7 @@ import org.firstinspires.ftc.teamcode.RobotConstants;
 public abstract class AutoBase extends LinearOpMode {
 
     protected Robot robot;
-    private DcMotor flower;
+    protected DcMotorEx flower;
 
     private final ElapsedTime matchTimer = new ElapsedTime();
     private String step = "init";
@@ -100,7 +102,7 @@ public abstract class AutoBase extends LinearOpMode {
 
     /** Drive for a set time, for example to push into a wall. */
     protected void driveSeconds(double seconds, double power) {
-        setStep(String.format("driveSeconds(%.1f, %.2f)", seconds, power));
+        setStep(String.format("driveSeconds(%.2f, %.2f)", seconds, power));
         ElapsedTime timer = new ElapsedTime();
         while (opModeIsActive() && timer.seconds() < seconds) {
             robot.drive.drive(power, 0, 0);
@@ -170,27 +172,37 @@ public abstract class AutoBase extends LinearOpMode {
 
     // ---- Helpers ----
 
-    /** The flower works like a gate. Brake + FLOWER_HOLD_POWER keeps it held up during auto. */
-    private void brakeFlower() {
-        flower = hardwareMap.tryGet(DcMotor.class, RobotConstants.FLOWER_MOTOR);
+    /**
+     * The flower works like a gate. Brake + FLOWER_HOLD_POWER keeps it held up during auto.
+     * Called automatically during INIT and every loop in tick(), and can also be called
+     * directly from each auto routine.
+     */
+    protected void brakeFlower() {
         if (flower == null) {
-            log("Flower not in config, skipped hold");
-            return;
+            flower = hardwareMap.tryGet(DcMotorEx.class, RobotConstants.FLOWER_MOTOR);
+            if (flower == null) {
+                log("Flower not in config, skipped hold");
+                return;
+            }
+            flower.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            flower.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            log(String.format("Flower OK (brake, hold=%.2f)", LauncherConfig.FLOWER_HOLD_POWER));
         }
-        flower.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        flower.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         flower.setPower(LauncherConfig.FLOWER_HOLD_POWER);
-        log(String.format("Flower OK (brake, hold=%.2f)", LauncherConfig.FLOWER_HOLD_POWER));
     }
 
     private double distanceFrom(double startX, double startY) {
         return Math.hypot(robot.odo.getXInches() - startX, robot.odo.getYInches() - startY);
     }
 
-    /** One pass of the loop: keep flower held, show the match time and let every subsystem update. */
+    /** One pass of the loop: keep flower held, show match time, and update subsystems. */
     private void tick() {
         if (flower != null) {
             flower.setPower(LauncherConfig.FLOWER_HOLD_POWER);
+            telemetry.addData("Flower", "power=%.2f, current=%.0f mA",
+                    flower.getPower(), flower.getCurrent(CurrentUnit.MILLIAMPS));
+        } else {
+            telemetry.addData("Flower", "NOT FOUND (%s)", RobotConstants.FLOWER_MOTOR);
         }
         telemetry.addData("Step", step);
         telemetry.addData("Match time", "%.1f s", matchTimer.seconds());
