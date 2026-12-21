@@ -403,7 +403,7 @@
   <span class="md-ellipsis">
     
   
-    Git Basics for BIOBUZZ
+    Git Basics
   
 
     
@@ -714,6 +714,17 @@
     <span class="md-ellipsis">
       
         Two references, one intake
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-a-subsystem-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find a subsystem method
       
     </span>
   </a>
@@ -1361,6 +1372,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#find-a-subsystem-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find a subsystem method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-one-control-loop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1464,6 +1486,15 @@ Each pass through the OpMode loop
 <span class="p">}</span>
 </code></pre></div>
 <p>The objects stay reachable through <code>robot</code> across loop iterations. Creating them again inside the loop would reset state such as the launcher timer and discard the previous initialization results. After a run, objects with no remaining references become eligible for Java garbage collection. That does not switch off hardware. <a href="../lifecycle/#stop-release-the-outputs">Call <code>stop()</code> explicitly</a>.</p>
+<h2 id="find-a-subsystem-method">Find a subsystem method<a class="headerlink" href="#find-a-subsystem-method" title="Permanent link">&para;</a></h2>
+<p>Use the named field in your OpMode. Each reference lists the constructor, <code>init</code>, <code>update</code>, <code>stop</code> and every public command or reading with its Java types.</p>
+<ul>
+<li><a href="../subsystems/#drivetrain-robotdrive"><code>robot.drive</code> (Drivetrain)</a>: request wheel motion.</li>
+<li><a href="../subsystems/#odometry-robotodo"><code>robot.odo</code> (Odometry)</a>: read position, heading and turn rate.</li>
+<li><a href="../subsystems/#launcher-robotlauncher"><code>robot.launcher</code> (Launcher)</a>: control the flywheel and gate, and check speed.</li>
+<li><a href="../subsystems/#intake-robotintake"><code>robot.intake</code> (Intake)</a>: run both rollers together.</li>
+<li><a href="../subsystems/#vision-robotvision"><code>robot.vision</code> (Vision)</a>: control the camera, check frame freshness and read aim angles.</li>
+</ul>
 <h2 id="follow-one-control-loop">Follow one control loop<a class="headerlink" href="#follow-one-control-loop" title="Permanent link">&para;</a></h2>
 <p>Read <a href="../lifecycle/">Init, update and stop</a> for a pass through all five objects, including when motor writes happen and how the Driver Station receives the result.</p>
 <h2 id="add-a-subsystem">Add a subsystem<a class="headerlink" href="#add-a-subsystem" title="Permanent link">&para;</a></h2>

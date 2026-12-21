@@ -401,7 +401,7 @@
   <span class="md-ellipsis">
     
   
-    Git Basics for BIOBUZZ
+    Git Basics
   
 
     
@@ -1457,7 +1457,7 @@
 <h2 id="init-reports-skipped-hardware">INIT reports skipped hardware<a class="headerlink" href="#init-reports-skipped-hardware" title="Permanent link">&para;</a></h2>
 <p>Press STOP. Read the subsystem name and first initialization exception in the log. Match the <a href="../subsystems/">device names and types</a> against the active configuration. For example, <code>Intake</code> requires both <code>intake</code> and <code>transfer</code>. Correct the configuration, then run INIT again. A successful app launch does not mean every subsystem is ready.</p>
 <h2 id="wheels-keep-moving-or-do-not-respond">Wheels keep moving or do not respond<a class="headerlink" href="#wheels-keep-moving-or-do-not-respond" title="Permanent link">&para;</a></h2>
-<p>Check the <code>Drive</code> telemetry line. When the sticks are centered, all three commands should be zero. Submit the current values every loop, including zeros. <code>robot.drive.drive()</code> stores them; <code>robot.update()</code> writes the motors. Remove any second code path that writes the same motors.</p>
+<p>Check the <code>Drive</code> telemetry line. Submit <code>robot.drive.drive(forward, strafe, turn)</code> every loop, including <code>robot.drive.drive(0, 0, 0)</code> when the sticks are centered. The call stores the request; <code>robot.update()</code> writes the motors. Remove any second code path that writes the same motors.</p>
 <p>If a distance or turn step does not finish, stop the run. With motors inactive, check that Pinpoint X increases forward, Y increases left and heading increases counterclockwise. Verify offsets in millimeters, pod type and encoder directions. Don't compensate for a reversed sensor by increasing motor power.</p>
 <h2 id="intake-toggles-repeatedly-or-runs-backward">Intake toggles repeatedly or runs backward<a class="headerlink" href="#intake-toggles-repeatedly-or-runs-backward" title="Permanent link">&para;</a></h2>
 <p>Use <code>gamepad1.rightBumperWasPressed()</code> for one toggle per press. Check both motors individually with the robot unloaded. The old standalone intake and the shared intake use opposite power signs. In the active TeleOp, eject and ball-count logic can override the toggle.</p>
