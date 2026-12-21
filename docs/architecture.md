@@ -78,6 +78,16 @@ public interface Subsystem {
 
 The objects stay reachable through `robot` across loop iterations. Creating them again inside the loop would reset state such as the launcher timer and discard the previous initialization results. After a run, objects with no remaining references become eligible for Java garbage collection. That does not switch off hardware. [Call `stop()` explicitly](lifecycle.md#stop-release-the-outputs).
 
+## Find a subsystem method
+
+Use the named field in your OpMode. Each reference lists the constructor, `init`, `update`, `stop` and every public command or reading with its Java types.
+
+- [`robot.drive` (Drivetrain)](subsystems.md#drivetrain-robotdrive): request wheel motion.
+- [`robot.odo` (Odometry)](subsystems.md#odometry-robotodo): read position, heading and turn rate.
+- [`robot.launcher` (Launcher)](subsystems.md#launcher-robotlauncher): control the flywheel and gate, and check speed.
+- [`robot.intake` (Intake)](subsystems.md#intake-robotintake): run both rollers together.
+- [`robot.vision` (Vision)](subsystems.md#vision-robotvision): control the camera, check frame freshness and read aim angles.
+
 ## Follow one control loop
 
 Read [Init, update and stop](lifecycle.md) for a pass through all five objects, including when motor writes happen and how the Driver Station receives the result.

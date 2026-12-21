@@ -8,7 +8,7 @@ How does our robot know where to drive before anyone touches a controller? And o
 
 **Senior Wizard of TeleOp and Robot Features**
 
-GitHub: [@EthanWood](https://github.com/EthanWood)
+GitHub: [@Someonesin1](https://github.com/Someonesin1)
 
 Ethan has been part of Cobalt Chaos for four years. He started programming in Scratch, moved on to CodeBlocks and made the jump to Java in late 2025. This season, he's our senior developer and the main programmer for BIOBUZZ.
 
