@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Our team
+    Our programmers
   
 
     
@@ -526,7 +526,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Our team
+    Our programmers
   
 
           </label>
@@ -546,7 +546,7 @@
   <span class="md-ellipsis">
     
   
-    Get to Know the Programmers
+    Get to Know Our Programmers
   
 
     
@@ -908,7 +908,7 @@
   <span class="md-ellipsis">
     
   
-    Weekly guide and controls
+    Weekly guide
   
 
     
@@ -928,15 +928,64 @@
   
   
   
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Auto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../blue-auto/" class="md-nav__link">
+      <a href="../auto/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue autonomous
+    Auto Base and Op Modes
   
 
     
@@ -950,6 +999,63 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teleop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teleop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -957,14 +1063,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../blue-teleop/" class="md-nav__link">
+      <a href="../teleop/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue TeleOp
+    Main Teleop Base and Op Modes
   
 
     
@@ -978,29 +1084,9 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../red/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Red autonomous and TeleOp
-  
-
-    
-  </span>
-  
-  
-
-      </a>
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1318,6 +1404,24 @@
 
 <h1 id="robot-and-subsystem-objects">Robot and subsystem objects<a class="headerlink" href="#robot-and-subsystem-objects" title="Permanent link">&para;</a></h1>
 <p><code>Robot</code> is the Java object that groups the team's shared mechanisms and sensors for one OpMode run. It is not the physical robot or a program you select on the Driver Station. The OpMode decides <strong>what to do</strong>. Each subsystem knows <strong>how to operate its devices</strong>.</p>
+<p>Follow one OpMode from setup to a button press: the named fields and the array point to the same five objects.</p>
+<div class="highlight"><pre><span></span><code>OpMode starts
+  └─ robot = new Robot(hardwareMap, telemetry)
+       ├─ Creates five subsystem objects
+       │  drive · odo · launcher · intake · vision
+       └─ Stores references in Subsystem[]
+          [drive, odo, launcher, intake, vision]
+                     │
+                     ▼
+OpMode calls robot.init() once
+                     │
+                     ▼
+Each pass through the OpMode loop
+  ├─ Use a named field to command one subsystem
+  │  Right bumper pressed → robot.intake.toggle()
+  └─ Call robot.update() to walk the array
+     Each initialized subsystem gets update()
+</code></pre></div>
 <p>This chapter explains the design. Students maintain current buttons, tag choices and routes in <a href="../opmodes/">Current competition OpModes</a> each week.</p>
 <p>For example, a driver presses the right bumper. The TeleOp detects the press and calls <code>robot.intake.toggle()</code>. <code>Intake</code> decides whether to switch both motors on or off. The TeleOp never needs to know their port names or power signs.</p>
 <h2 id="choose-the-right-java-relationship">Choose the right Java relationship<a class="headerlink" href="#choose-the-right-java-relationship" title="Permanent link">&para;</a></h2>
@@ -1326,7 +1430,7 @@
 <li><strong><code>implements</code> defines a contract.</strong> <code>Intake implements Subsystem</code>, so it provides <code>init()</code>, <code>update()</code> and <code>stop()</code>. Its extra commands, such as <code>toggle()</code>, belong to <code>Intake</code>, not to every subsystem.</li>
 <li><strong>A field gives one object access to another.</strong> An OpMode creates one <code>Robot</code>. <code>Robot</code> holds a <code>public final Intake intake</code> and four other subsystem references. <code>final</code> prevents replacing the object; calling its methods can still change its state.</li>
 </ul>
-<p><code>MainTeleOpRed</code> and <code>MainTeleOpBlue</code> inherit their shared loop from <code>MainTeleOpBase</code> and override <code>getAlliance()</code>. This lets both alliances share <a href="../opmodes/">driver controls</a> while selecting different aiming targets.</p>
+<p><code>MainTeleOpRed</code> and <code>MainTeleOpBlue</code> inherit their shared loop from <code>MainTeleOpBase</code> and override <code>getAlliance()</code>. This lets both alliances share <a href="../teleop/#driver-controls">driver controls</a> while selecting different aiming targets.</p>
 <h2 id="what-new-robot-creates">What <code>new Robot(...)</code> creates<a class="headerlink" href="#what-new-robot-creates" title="Permanent link">&para;</a></h2>
 <p>In the <a href="../teleop-migration/">practice TeleOp</a>, <code>Robot robot = new Robot(hardwareMap, telemetry);</code> creates an object and stores a reference to it in a local variable. In <a href="../base-opmodes/">AutoBase</a>, the reference goes into a <code>protected</code> field so the route and inherited helper methods can all use it.</p>
 <ol>
@@ -1409,7 +1513,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../programmers/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Get to Know the Programmers">
+          <a href="../programmers/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Get to Know Our Programmers">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1419,7 +1523,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Get to Know the Programmers
+                Get to Know Our Programmers
               </div>
             </div>
           </a>

@@ -614,7 +614,7 @@
   <span class="md-ellipsis">
     
   
-    Our team
+    Our programmers
   
 
     
@@ -630,7 +630,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Our team
+    Our programmers
   
 
           </label>
@@ -650,7 +650,7 @@
   <span class="md-ellipsis">
     
   
-    Get to Know the Programmers
+    Get to Know Our Programmers
   
 
     
@@ -908,7 +908,7 @@
   <span class="md-ellipsis">
     
   
-    Weekly guide and controls
+    Weekly guide
   
 
     
@@ -928,15 +928,64 @@
   
   
   
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Auto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../blue-auto/" class="md-nav__link">
+      <a href="../auto/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue autonomous
+    Auto Base and Op Modes
   
 
     
@@ -950,6 +999,63 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teleop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teleop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -957,14 +1063,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../blue-teleop/" class="md-nav__link">
+      <a href="../teleop/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue TeleOp
+    Main Teleop Base and Op Modes
   
 
     
@@ -978,29 +1084,9 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../red/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Red autonomous and TeleOp
-  
-
-    
-  </span>
-  
-  
-
-      </a>
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1399,7 +1485,7 @@
 </code></pre></div>
 <p><code>spinUp()</code> sends the target once and ignores repeated calls until stopped. Check <strong>Flywheel</strong> in ticks per second. The disabled example targets 1150; the subsystem defaults to 1920. Review the target with a mentor <strong>before</strong> the spin test.</p>
 <p><strong>Feeder.</strong> <code>feed()</code> opens the gate immediately. <code>retractFeeder()</code> closes it. Neither checks speed nor starts the intake. Decide when a shot is allowed and close the gate whenever permission is lost.</p>
-<p><strong>Aiming.</strong> Before adding an aim button, <a href="../opmodes/#preserve-the-aiming-contract">check which vision pipeline you're using</a>. Verify the target and yaw in telemetry before commanding a turn.</p>
+<p><strong>Aiming.</strong> Before adding an aim button, <a href="../teleop/#preserve-the-aiming-contract">check which vision pipeline you're using</a>. Verify the target and yaw in telemetry before commanding a turn.</p>
 <h2 id="5-ask-for-review">5. Ask for review<a class="headerlink" href="#5-ask-for-review" title="Permanent link">&para;</a></h2>
 <p>Check that your practice class has one <code>new Robot(...)</code>, no motor lookups, one <code>robot.update()</code> per loop pass, and <code>robot.stop()</code> in <code>finally</code>. In the <a href="../workflow/">pull request</a>, list your controls and the expected response to each one. Tell the reviewer which checks you ran on hardware and which you only compiled.</p>
 

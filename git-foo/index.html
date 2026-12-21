@@ -653,7 +653,7 @@
   <span class="md-ellipsis">
     
   
-    Our team
+    Our programmers
   
 
     
@@ -669,7 +669,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Our team
+    Our programmers
   
 
           </label>
@@ -689,7 +689,7 @@
   <span class="md-ellipsis">
     
   
-    Get to Know the Programmers
+    Get to Know Our Programmers
   
 
     
@@ -947,7 +947,7 @@
   <span class="md-ellipsis">
     
   
-    Weekly guide and controls
+    Weekly guide
   
 
     
@@ -967,15 +967,64 @@
   
   
   
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Auto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../blue-auto/" class="md-nav__link">
+      <a href="../auto/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue autonomous
+    Auto Base and Op Modes
   
 
     
@@ -989,6 +1038,63 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teleop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teleop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -996,14 +1102,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../blue-teleop/" class="md-nav__link">
+      <a href="../teleop/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue TeleOp
+    Main Teleop Base and Op Modes
   
 
     
@@ -1017,29 +1123,9 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../red/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Red autonomous and TeleOp
-  
-
-    
-  </span>
-  
-  
-
-      </a>
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1395,7 +1481,7 @@
 
 
 <h1 id="git-basics-for-biobuzz">Git Basics for BIOBUZZ<a class="headerlink" href="#git-basics-for-biobuzz" title="Permanent link">&para;</a></h1>
-<p>Imagine you want to try a new intake button without changing the code your teammates are testing. A <strong>branch</strong> gives you a place to experiment. A <strong>commit</strong> is a checkpoint you can come back to. A <strong>push</strong> sends your checkpoints to GitHub.</p>
+<p>Imagine you want to try a new intake button without changing the code our programmers are testing. A <strong>branch</strong> gives you a place to experiment. A <strong>commit</strong> is a checkpoint you can come back to. A <strong>push</strong> sends your checkpoints to GitHub.</p>
 <p>Open the <a href="../">team project</a> in Android Studio. Choose <strong>View → Tool Windows → Terminal</strong>. Run one command at a time. If this is your first time, <a href="../workflow/#set-up-git-once">set up Git</a> first.</p>
 <h2 id="start-a-new-branch">Start a new branch<a class="headerlink" href="#start-a-new-branch" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>status
@@ -1406,16 +1492,16 @@ git<span class="w"> </span>pull<span class="w"> </span>--ff-only<span class="w">
 git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>intake-button
 </code></pre></div>
 <ol>
-<li><code>switch master</code> checks out the team's starting point on your computer.</li>
-<li><code>pull</code> gets the latest accepted changes from <code>origin</code>, our team's GitHub repository. <code>--ff-only</code> stops if Git can't update your copy in a straight line.</li>
+<li><code>switch master</code> checks out the starting point our programmers share on your computer.</li>
+<li><code>pull</code> gets the latest accepted changes from <code>origin</code>, the GitHub repository our programmers use. <code>--ff-only</code> stops if Git can't update your copy in a straight line.</li>
 <li><code>switch -c</code> creates a new branch and puts you on it. Choose your own name instead of <code>intake-button</code>.</li>
 </ol>
 <p><strong>Why start from updated <code>master</code>?</strong> A new branch starts wherever you're standing. If you're on a friend's unfinished auto branch, your intake change could accidentally include their auto work too.</p>
 <p>Already created the branch? Use <code>git switch intake-button</code> without <code>-c</code>.</p>
 <h2 id="save-and-push-your-work">Save and push your work<a class="headerlink" href="#save-and-push-your-work" title="Permanent link">&para;</a></h2>
-<p>For a first practice run, imagine you fixed a typo in <code>docs/blue-teleop.md</code> about the intake button. Save the file first. Use your actual file and message when doing your own work.</p>
+<p>For a first practice run, imagine you fixed a typo in <code>docs/teleop.md</code> about the intake button. Save the file first. Use your actual file and message when doing your own work.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>status
-git<span class="w"> </span>add<span class="w"> </span>docs/blue-teleop.md
+git<span class="w"> </span>add<span class="w"> </span>docs/teleop.md
 git<span class="w"> </span>diff<span class="w"> </span>--staged
 git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Clarify which button toggles the intake"</span>
 git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>intake-button
@@ -1426,10 +1512,10 @@ git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span
 <li><strong>Commit:</strong> Save that checkpoint on your computer with a message explaining what changed.</li>
 <li><strong>Push:</strong> Send your branch to GitHub. <code>-u</code> remembers its destination. After your next commit on this branch, just run <code>git push</code>.</li>
 </ul>
-<p>Your push does <strong>not</strong> change <code>master</code>. <a href="../workflow/#open-the-pull-request">Submit a change</a> when you're ready for a teammate to review it.</p>
+<p>Your push does <strong>not</strong> change <code>master</code>. <a href="../workflow/#open-the-pull-request">Submit a change</a> when you're ready for one of our programmers to review it.</p>
 <h2 id="fix-common-mistakes">Fix common mistakes<a class="headerlink" href="#fix-common-mistakes" title="Permanent link">&para;</a></h2>
 <h3 id="i-added-the-wrong-file">I added the wrong file<a class="headerlink" href="#i-added-the-wrong-file" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>restore<span class="w"> </span>--staged<span class="w"> </span>docs/blue-teleop.md
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>restore<span class="w"> </span>--staged<span class="w"> </span>docs/teleop.md
 </code></pre></div>
 <p>This takes one file out of the next commit but keeps your edits. To unstage <strong>everything</strong> without losing your edits, use <code>git reset</code> with no extra arguments.</p>
 <h3 id="i-committed-too-soon">I committed too soon<a class="headerlink" href="#i-committed-too-soon" title="Permanent link">&para;</a></h3>
@@ -1442,7 +1528,7 @@ git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>fetch<span class="w"> </span>origin
 git<span class="w"> </span>rebase<span class="w"> </span>origin/master
 </code></pre></div>
-<p>If Git stops at a conflict, ask a teammate to help choose which lines to keep. Save the resolved file, <code>git add</code> it, then run <code>git rebase --continue</code>. To cancel an unfinished rebase and go back to where you started, run <code>git rebase --abort</code>.</p>
+<p>If Git stops at a conflict, ask one of our programmers to help choose which lines to keep. Save the resolved file, <code>git add</code> it, then run <code>git rebase --continue</code>. To cancel an unfinished rebase and go back to where you started, run <code>git rebase --abort</code>.</p>
 <p>If you already pushed or someone else uses your branch, follow the <a href="../workflow/#start-a-feature">shared branch workflow</a> instead.</p>
 <h3 id="git-rejected-my-push">Git rejected my push<a class="headerlink" href="#git-rejected-my-push" title="Permanent link">&para;</a></h3>
 <p>Run <code>git status</code> and check your branch name. If you committed on <code>master</code> by mistake and haven't pushed, <code>git switch -c intake-fix</code> creates a branch at your current commit. Push that branch and ask a mentor to help straighten out local <code>master</code>. If someone else pushed to your branch, compare changes together. Don't force-push.</p>

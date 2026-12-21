@@ -508,7 +508,7 @@
   <span class="md-ellipsis">
     
   
-    Our team
+    Our programmers
   
 
     
@@ -524,7 +524,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Our team
+    Our programmers
   
 
           </label>
@@ -544,7 +544,7 @@
   <span class="md-ellipsis">
     
   
-    Get to Know the Programmers
+    Get to Know Our Programmers
   
 
     
@@ -802,7 +802,7 @@
   <span class="md-ellipsis">
     
   
-    Weekly guide and controls
+    Weekly guide
   
 
     
@@ -822,15 +822,64 @@
   
   
   
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Auto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../blue-auto/" class="md-nav__link">
+      <a href="../auto/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue autonomous
+    Auto Base and Op Modes
   
 
     
@@ -844,6 +893,63 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teleop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teleop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -851,14 +957,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../blue-teleop/" class="md-nav__link">
+      <a href="../teleop/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue TeleOp
+    Main Teleop Base and Op Modes
   
 
     
@@ -872,29 +978,9 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../red/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Red autonomous and TeleOp
-  
-
-    
-  </span>
-  
-  
-
-      </a>
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1378,7 +1464,7 @@
 <h2 id="the-launcher-runs-but-does-not-shoot">The launcher runs but does not shoot<a class="headerlink" href="#the-launcher-runs-but-does-not-shoot" title="Permanent link">&para;</a></h2>
 <p>Keep the robot unloaded. Compare measured and requested <strong>ticks per second</strong>. Check the gate and transfer separately. <code>spinUp()</code> does not open the feeder, and <code>feed()</code> does not run the intake. If you changed shared PIDF or target speed, stop the wheel and start it again to send the new request.</p>
 <h2 id="aim-is-missing-or-points-at-the-wrong-hive">Aim is missing or points at the wrong hive<a class="headerlink" href="#aim-is-missing-or-points-at-the-wrong-hive" title="Permanent link">&para;</a></h2>
-<p>Check camera tilt, selected pipeline, tag IDs, result age and alliance. A zero offset without a fresh valid target is not a lock. Compare the <a href="../opmodes/#preserve-the-aiming-contract">two aiming contracts</a>. If the target disappears, verify that the gate closes and manual control returns before testing with game pieces.</p>
+<p>Check camera tilt, selected pipeline, tag IDs, result age and alliance. A zero offset without a fresh valid target is not a lock. Compare the <a href="../teleop/#preserve-the-aiming-contract">two aiming contracts</a>. If the target disappears, verify that the gate closes and manual control returns before testing with game pieces.</p>
 
 
 

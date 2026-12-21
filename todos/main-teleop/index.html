@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://aedificatores8581.github.io/FtcRobotController24481/todos/main-teleop/">
       
       
-        <link rel="prev" href="../../red/">
+        <link rel="prev" href="../../teleop/">
       
       
         <link rel="next" href="../../subsystems/">
@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Our team
+    Our programmers
   
 
     
@@ -526,7 +526,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Our team
+    Our programmers
   
 
           </label>
@@ -546,7 +546,7 @@
   <span class="md-ellipsis">
     
   
-    Get to Know the Programmers
+    Get to Know Our Programmers
   
 
     
@@ -804,7 +804,7 @@
   <span class="md-ellipsis">
     
   
-    Weekly guide and controls
+    Weekly guide
   
 
     
@@ -824,15 +824,64 @@
   
   
   
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Auto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../../blue-auto/" class="md-nav__link">
+      <a href="../../auto/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue autonomous
+    Auto Base and Op Modes
   
 
     
@@ -846,6 +895,63 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teleop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teleop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -853,14 +959,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../blue-teleop/" class="md-nav__link">
+      <a href="../../teleop/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue TeleOp
+    Main Teleop Base and Op Modes
   
 
     
@@ -874,29 +980,9 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../red/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Red autonomous and TeleOp
-  
-
-    
-  </span>
-  
-  
-
-      </a>
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1633,7 +1719,7 @@
 <ol>
 <li>Start a <a href="../../workflow/">feature branch</a>. In <code>opmodes/teleop/</code>, copy <a href="https://github.com/Aedificatores8581/FtcRobotController24481/blob/master/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/teleop/MainTeleOpBase.java">MainTeleOpBase</a> as <code>PracticeTeleOpBase</code>. Keep the full working loop. Its hardware and helpers are private, so a child alone cannot replace them.</li>
 <li>Copy <code>MainTeleOpBlue</code> and <code>MainTeleOpRed</code> as <code>PracticeTeleOpBlue</code> and <code>PracticeTeleOpRed</code>. Extend <code>PracticeTeleOpBase</code>, keep each alliance return value, and register unique names <strong>Practice Blue</strong> and <strong>Practice Red</strong> in group <strong>Practice</strong>. Add <code>@Disabled</code> to both until supervised testing. Never register the abstract base.</li>
-<li>Build and compare both copies against the <a href="../../opmodes/">current controls</a>, <a href="../../blue-teleop/">Blue</a> and <a href="../../red/#main-teleop-red">Red</a> guides. Record button behavior, Dashboard values and INIT positions. Commit this baseline before moving hardware.</li>
+<li>Build and compare both copies against the <a href="../../teleop/">shared controls and alliance targets</a>. Record button behavior, Dashboard values and INIT positions. Commit this baseline before moving hardware.</li>
 </ol>
 <p><code>allianceName()</code> → change this to <code>allianceDisplayName()</code> for the ready message. Keep the numeric alliance separate from display text.</p>
 <h3 id="repeat-after-every-slice">Repeat after every slice<a class="headerlink" href="#repeat-after-every-slice" title="Permanent link">&para;</a></h3>
@@ -1779,7 +1865,7 @@
 <p><strong>Verify:</strong> STOP during INIT and during operation. Check for one telemetry frame per pass, no duplicate writers, stopped camera and motors, closed gate and safe light state. Recheck autonomous Pinpoint, camera, flower and launcher behavior.</p>
 <p><strong>If it breaks:</strong> Return to the passing individual owners. Compare lifecycle order, missing devices and sensor age before changing tuning.</p>
 <h2 id="finish-only-after-both-alliances-pass">Finish only after both alliances pass<a class="headerlink" href="#finish-only-after-both-alliances-pass" title="Permanent link">&para;</a></h2>
-<p>With teammate review, move the tested practice implementation into <code>MainTeleOpBase</code>, preserving both competition registration names and matching alliance overrides. Disable the practice entries. Build and repeat the full checks using the actual registered programs. If either fails, restore the last verified competition implementation. Record the build, hardware results, intentional differences and unresolved issues in the <a href="../../opmodes/#weekly-student-update">weekly guide</a> and <a href="../../workflow/">pull request</a>.</p>
+<p>After review by one of our programmers, move the tested practice implementation into <code>MainTeleOpBase</code>, preserving both competition registration names and matching alliance overrides. Disable the practice entries. Build and repeat the full checks using the actual registered programs. If either fails, restore the last verified competition implementation. Record the build, hardware results, intentional differences and unresolved issues in the <a href="../../opmodes/#weekly-student-update">weekly guide</a> and <a href="../../workflow/">pull request</a>.</p>
 
 
 
@@ -1815,7 +1901,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../../red/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Red autonomous and TeleOp">
+          <a href="../../teleop/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Main Teleop Base and Op Modes">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1825,7 +1911,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Red autonomous and TeleOp
+                Main Teleop Base and Op Modes
               </div>
             </div>
           </a>

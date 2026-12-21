@@ -614,7 +614,7 @@
   <span class="md-ellipsis">
     
   
-    Our team
+    Our programmers
   
 
     
@@ -630,7 +630,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Our team
+    Our programmers
   
 
           </label>
@@ -650,7 +650,7 @@
   <span class="md-ellipsis">
     
   
-    Get to Know the Programmers
+    Get to Know Our Programmers
   
 
     
@@ -908,7 +908,7 @@
   <span class="md-ellipsis">
     
   
-    Weekly guide and controls
+    Weekly guide
   
 
     
@@ -928,15 +928,64 @@
   
   
   
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auto
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Auto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../blue-auto/" class="md-nav__link">
+      <a href="../auto/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue autonomous
+    Auto Base and Op Modes
   
 
     
@@ -950,6 +999,63 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teleop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Teleop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -957,14 +1063,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../blue-teleop/" class="md-nav__link">
+      <a href="../teleop/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Blue TeleOp
+    Main Teleop Base and Op Modes
   
 
     
@@ -978,29 +1084,9 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../red/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Red autonomous and TeleOp
-  
-
-    
-  </span>
-  
-  
-
-      </a>
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1317,7 +1403,7 @@
 
 
 <h1 id="submit-a-change">Submit a change<a class="headerlink" href="#submit-a-change" title="Permanent link">&para;</a></h1>
-<p>Work on a feature branch. Another team programmer reviews the pull request before it reaches <code>master</code>. The team's repository is a fork: target <strong>Aedificatores8581/FtcRobotController24481</strong>, not FIRST's SDK repository.</p>
+<p>Work on a feature branch. Another one of our programmers reviews the pull request before it reaches <code>master</code>. The team's repository is a fork: target <strong>Aedificatores8581/FtcRobotController24481</strong>, not FIRST's SDK repository.</p>
 <h2 id="set-up-git-once">Set up Git once<a class="headerlink" href="#set-up-git-once" title="Permanent link">&para;</a></h2>
 <p>Install <a href="https://git-scm.com/downloads">Git</a> and <a href="https://cli.github.com/">GitHub CLI</a>. In the Android Studio terminal, set your Git identity, then sign in to GitHub. Use your GitHub no-reply address if you prefer to keep your email private.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.name<span class="w"> </span><span class="s2">"Your Name"</span>
@@ -1332,7 +1418,7 @@ gh<span class="w"> </span>auth<span class="w"> </span>setup-git
 git<span class="w"> </span>pull<span class="w"> </span>--ff-only<span class="w"> </span>origin<span class="w"> </span>master
 git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>practice-teleop
 </code></pre></div>
-<p>Choose a short name describing the change. Agree on which subsystem each teammate will edit. To bring newer changes into your existing branch, run <code>git fetch origin</code> followed by <code>git merge origin/master</code> on the feature branch. Resolve conflicts with the teammate who owns the other change.</p>
+<p>Choose a short name describing the change. Coordinate with our programmers so everyone knows who will edit each subsystem. To bring newer changes into your existing branch, run <code>git fetch origin</code> followed by <code>git merge origin/master</code> on the feature branch. Resolve conflicts with the teammate who owns the other change.</p>
 <h2 id="build-and-review-the-diff">Build and review the diff<a class="headerlink" href="#build-and-review-the-diff" title="Permanent link">&para;</a></h2>
 <p>From the repository root, run the <a href="../build/#build-without-installing">build check</a>. Stage only your files. For example:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>status<span class="w"> </span>--short
@@ -1346,7 +1432,7 @@ git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span
 <h2 id="open-the-pull-request">Open the pull request<a class="headerlink" href="#open-the-pull-request" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </span>--repo<span class="w"> </span>Aedificatores8581/FtcRobotController24481<span class="w"> </span>--base<span class="w"> </span>master<span class="w"> </span>--head<span class="w"> </span>practice-teleop
 </code></pre></div>
-<p>Describe the behavior change, button mappings, hardware requirements, tests and anything still unverified. Ask a teammate to review it. Push follow-up commits to the same branch. After approval, use <strong>Squash and merge</strong> in the team's repository.</p>
+<p>Describe the behavior change, button mappings, hardware requirements, tests and anything still unverified. Ask one of our programmers to review it. Push follow-up commits to the same branch. After approval, use <strong>Squash and merge</strong> in the team's repository.</p>
 <p>After the merge, switch back to <code>master</code> and run <code>git pull --ff-only origin master</code>. If Git reports a conflict or refuses to switch, don't force it. Share <code>git status</code> with a mentor.</p>
 <h2 id="mentor-tasks">Mentor tasks<a class="headerlink" href="#mentor-tasks" title="Permanent link">&para;</a></h2>
 <ul>
@@ -1405,13 +1491,13 @@ git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span
         
         
           
-          <a href="../programmers/" class="md-footer__link md-footer__link--next" aria-label="Next: Get to Know the Programmers">
+          <a href="../programmers/" class="md-footer__link md-footer__link--next" aria-label="Next: Get to Know Our Programmers">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Get to Know the Programmers
+                Get to Know Our Programmers
               </div>
             </div>
             <div class="md-footer__button md-icon">
