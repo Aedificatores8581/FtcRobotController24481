@@ -18,7 +18,7 @@ Press STOP. Read the subsystem name and first initialization exception in the lo
 
 ## Wheels keep moving or do not respond
 
-Check the `Drive` telemetry line. When the sticks are centered, all three commands should be zero. Submit the current values every loop, including zeros. `robot.drive.drive()` stores them; `robot.update()` writes the motors. Remove any second code path that writes the same motors.
+Check the `Drive` telemetry line. Submit `robot.drive.drive(forward, strafe, turn)` every loop, including `robot.drive.drive(0, 0, 0)` when the sticks are centered. The call stores the request; `robot.update()` writes the motors. Remove any second code path that writes the same motors.
 
 If a distance or turn step does not finish, stop the run. With motors inactive, check that Pinpoint X increases forward, Y increases left and heading increases counterclockwise. Verify offsets in millimeters, pod type and encoder directions. Don't compensate for a reversed sensor by increasing motor power.
 
