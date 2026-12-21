@@ -336,7 +336,7 @@
   <span class="md-ellipsis">
     
   
-    Migrate a standalone TeleOp
+    Build a TeleOp with subsystems
   
 
     
@@ -797,7 +797,7 @@
 </ul>
 <h2 id="configuration-and-ownership">Configuration and ownership<a class="headerlink" href="#configuration-and-ownership" title="Permanent link">&para;</a></h2>
 <p><code>RobotConstants</code> holds shared names, directions, offsets and auto defaults. <code>LauncherConfig</code> supplies flywheel PIDF, velocity, gate positions, feed powers, scan times and auto flower hold. <code>AimConfig</code> supplies shared targeting gains and limits. Dashboard changes to <code>@Config</code> fields do not persist across app restarts. Record verified values in source.</p>
-<p><code>flower</code> is a separate motor managed by <code>AutoBase</code> or the active TeleOp. <code>lightLeft</code> and <code>lightRight</code> are servo outputs managed by the active TeleOp. None is a <code>Robot</code> field. <code>MainTeleOpBase</code> has its own hardware lookups and tuning values; changing shared configuration alone will not migrate it.</p>
+<p><code>flower</code> is a separate motor managed by <code>AutoBase</code> or the active TeleOp. <code>lightLeft</code> and <code>lightRight</code> are servo outputs managed by the active TeleOp. None is a <code>Robot</code> field.</p>
 <p><a href="https://github.com/Aedificatores8581/FtcRobotController24481/tree/master/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems">Read the subsystem implementations</a> · <a href="../architecture/#follow-one-control-loop">Trace the update order</a></p>
 
 

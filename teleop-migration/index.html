@@ -27,7 +27,7 @@
     
     
       
-        <title>Migrate a standalone TeleOp - Cobalt Chaos | FTC 24481</title>
+        <title>Build a TeleOp with subsystems - Cobalt Chaos | FTC 24481</title>
       
     
     
@@ -64,7 +64,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#move-a-standalone-teleop-to-subsystems" class="md-skip">
+        <a href="#build-a-teleop-with-robot-and-subsystems" class="md-skip">
           Skip to content
         </a>
       
@@ -100,7 +100,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Migrate a standalone TeleOp
+              Build a TeleOp with subsystems
             
           </span>
         </div>
@@ -347,7 +347,7 @@
   <span class="md-ellipsis">
     
   
-    Migrate a standalone TeleOp
+    Build a TeleOp with subsystems
   
 
     
@@ -365,7 +365,7 @@
   <span class="md-ellipsis">
     
   
-    Migrate a standalone TeleOp
+    Build a TeleOp with subsystems
   
 
     
@@ -391,10 +391,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-find-the-code-you-want-to-move" class="md-nav__link">
+  <a href="#1-map-a-driver-input-to-a-subsystem" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Find the code you want to move
+        1. Map a driver input to a subsystem
       
     </span>
   </a>
@@ -424,10 +424,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-port-the-next-mechanism" class="md-nav__link">
+  <a href="#4-add-another-mechanism" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Port the next mechanism
+        4. Add another mechanism
       
     </span>
   </a>
@@ -659,10 +659,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-find-the-code-you-want-to-move" class="md-nav__link">
+  <a href="#1-map-a-driver-input-to-a-subsystem" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Find the code you want to move
+        1. Map a driver input to a subsystem
       
     </span>
   </a>
@@ -692,10 +692,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-port-the-next-mechanism" class="md-nav__link">
+  <a href="#4-add-another-mechanism" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Port the next mechanism
+        4. Add another mechanism
       
     </span>
   </a>
@@ -733,16 +733,12 @@
   
 
 
-<h1 id="move-a-standalone-teleop-to-subsystems">Move a standalone TeleOp to subsystems<a class="headerlink" href="#move-a-standalone-teleop-to-subsystems" title="Permanent link">&para;</a></h1>
-<p>Build <strong>Practice: Drive and Intake</strong>. By the end, the left stick moves the robot, the right stick turns it, and one press of the right bumper toggles the intake and transfer. You won't need to write four motor powers or change the competition program.</p>
+<h1 id="build-a-teleop-with-robot-and-subsystems">Build a TeleOp with Robot and subsystems<a class="headerlink" href="#build-a-teleop-with-robot-and-subsystems" title="Permanent link">&para;</a></h1>
+<p>Build <strong>Practice: Drive and Intake</strong>. By the end, the left stick moves the robot, the right stick turns it, and one press of the right bumper toggles the intake and transfer. The subsystems handle the motor powers.</p>
 <p>You need a <a href="../">working build</a>, a feature branch and a mentor for hardware tests. You can complete the coding steps without a robot.</p>
-<h2 id="1-find-the-code-you-want-to-move">1. Find the code you want to move<a class="headerlink" href="#1-find-the-code-you-want-to-move" title="Permanent link">&para;</a></h2>
+<h2 id="1-map-a-driver-input-to-a-subsystem">1. Map a driver input to a subsystem<a class="headerlink" href="#1-map-a-driver-input-to-a-subsystem" title="Permanent link">&para;</a></h2>
 <p>Open <code>TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/teleop/</code> in Android Studio.</p>
-<ul>
-<li><code>deprecated/StandaloneTeleOp.java</code> is the older, disabled example. Leave it disabled.</li>
-<li><code>MainTeleOpBase.java</code> contains the current Red and Blue controls. Its two child classes select the alliance. They don't contain the drive math.</li>
-<li><code>TeleOpMainExample.java</code> is an iterative <code>OpMode</code> template. This tutorial uses <code>LinearOpMode</code> like the standalone code. Don't paste <code>runOpMode()</code> into the iterative template.</li>
-</ul>
+<p>For a before-and-after comparison, open <code>deprecated/StandaloneTeleOp.java</code> and leave it disabled. This tutorial uses <code>LinearOpMode</code>, which runs your code in <code>runOpMode()</code>. The <code>TeleOpMainExample.java</code> template uses the iterative <code>OpMode</code> API instead.</p>
 <p>Choose <strong>one</strong> behavior to move first. For the drivetrain, keep the three stick inputs. Replace the wheel calculations, motor setup and <code>setPower()</code> calls with a single request:</p>
 <div class="highlight"><pre><span></span><code><span class="n">robot</span><span class="p">.</span><span class="na">drive</span><span class="p">.</span><span class="na">drive</span><span class="p">(</span><span class="o">-</span><span class="n">gamepad1</span><span class="p">.</span><span class="na">left_stick_y</span><span class="p">,</span><span class="w"> </span><span class="n">gamepad1</span><span class="p">.</span><span class="na">left_stick_x</span><span class="p">,</span><span class="w"> </span><span class="n">gamepad1</span><span class="p">.</span><span class="na">right_stick_x</span><span class="p">);</span>
 </code></pre></div>
@@ -800,15 +796,15 @@
 <h2 id="3-build-and-check-the-controls">3. Build and check the controls<a class="headerlink" href="#3-build-and-check-the-controls" title="Permanent link">&para;</a></h2>
 <ol>
 <li>From the repository root, run <code>./gradlew :TeamCode:assembleDebug</code> or <code>.\gradlew.bat :TeamCode:assembleDebug</code> on Windows. Fix the first error before continuing.</li>
-<li>With your mentor, remove just <code>@Disabled</code> from the practice class. <a href="../#4-verify-on-the-robot">Install the updated app</a>. Select <strong>Practice: Drive and Intake</strong>, not <strong>Main TeleOp Red</strong> or <strong>Blue</strong>.</li>
+<li>With your mentor, remove just <code>@Disabled</code> from the practice class. <a href="../#4-verify-on-the-robot">Install the updated app</a>. Select <strong>Practice: Drive and Intake</strong> in the <strong>Practice</strong> group.</li>
 <li>Secure the robot with the wheels clear, remove game pieces and keep hands clear of rollers and the feeder. Assign someone to STOP. Keep the robot still and press <strong>INIT</strong>. <code>Robot</code> initializes all five subsystems, including the camera and launcher. The feeder can move during INIT.</li>
 <li>If telemetry says <strong>WARNING skipped</strong>, press STOP. <a href="../subsystems/">Check the device names</a> before continuing. The example does not automatically block START.</li>
 <li>Press <strong>START</strong> with the sticks centered. The wheels, intake and flywheel should be idle. Move one stick at a time. Verify forward, right strafe and clockwise turn, then verify the wheels stop at center.</li>
 <li>Tap the right bumper. Both rollers should run. Hold the button: they should not chatter. Release and press again: both should stop. Check <strong>Intake + transfer</strong> on telemetry.</li>
 <li>Press <strong>STOP</strong> and verify all motion ends. Restore <code>@Disabled</code> before sharing a practice-only class.</li>
 </ol>
-<h2 id="4-port-the-next-mechanism">4. Port the next mechanism<a class="headerlink" href="#4-port-the-next-mechanism" title="Permanent link">&para;</a></h2>
-<p>Make one change, build, and repeat the bench check. Delete the corresponding direct hardware calls from <strong>your new class</strong>, not from the competition file.</p>
+<h2 id="4-add-another-mechanism">4. Add another mechanism<a class="headerlink" href="#4-add-another-mechanism" title="Permanent link">&para;</a></h2>
+<p>Make one change, build, and repeat the bench check. Give each motor one owner. If a subsystem controls it, don't also call <code>hardwareMap.get()</code> or <code>setPower()</code> for that motor in your OpMode.</p>
 <p><strong>Intake.</strong> Replace <code>intakeActive</code>, the motor lookup and both power branches with <code>robot.intake.toggle()</code>. The old standalone program ran one motor at <code>+0.8</code>. The shared implementation runs <code>intake</code> at <code>-0.8</code> and <code>transfer</code> at <code>+0.7</code>. Verify the directions. <code>off()</code> stops both; it does not eject.</p>
 <p><strong>Flywheel.</strong> For a supervised, unloaded spin test, insert this block just before the active loop's final <code>robot.update()</code>. Hold X to spin; release X to stop. The gate stays closed. This is a practice binding, not the competition toggle.</p>
 <div class="highlight"><pre><span></span><code><span class="n">robot</span><span class="p">.</span><span class="na">launcher</span><span class="p">.</span><span class="na">retractFeeder</span><span class="p">();</span>
@@ -818,11 +814,11 @@
 <span class="w">    </span><span class="n">robot</span><span class="p">.</span><span class="na">launcher</span><span class="p">.</span><span class="na">stopFlywheel</span><span class="p">();</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>spinUp()</code> sends the target once and ignores repeated calls until stopped. Check <strong>Flywheel</strong> in ticks per second. The old standalone target is 1150, the active TeleOp default is 1880, and the subsystem default is 1920. Review the target with a mentor <strong>before</strong> the spin test. Don't copy the old PIDF values or start a second motor controller.</p>
-<p><strong>Feeder.</strong> <code>feed()</code> opens the gate immediately. <code>retractFeeder()</code> closes it. Neither checks speed nor starts the intake. Decide when a shot is allowed and close the gate whenever permission is lost. The old standalone right trigger feeds; the active right trigger aims. Don't assign both actions to it by accident.</p>
-<p><strong>Aiming and other controls.</strong> Stop here before replacing the competition TeleOp. <a href="../opmodes/#preserve-the-aiming-contract">Compare the two vision pipelines</a>. The shared API doesn't yet cover flower control, LEDs, ball counting or intake-only reverse. List those gaps in your PR rather than silently dropping a driver control.</p>
+<p><code>spinUp()</code> sends the target once and ignores repeated calls until stopped. Check <strong>Flywheel</strong> in ticks per second. The disabled example targets 1150; the subsystem defaults to 1920. Review the target with a mentor <strong>before</strong> the spin test.</p>
+<p><strong>Feeder.</strong> <code>feed()</code> opens the gate immediately. <code>retractFeeder()</code> closes it. Neither checks speed nor starts the intake. Decide when a shot is allowed and close the gate whenever permission is lost.</p>
+<p><strong>Aiming.</strong> Before adding an aim button, <a href="../opmodes/#preserve-the-aiming-contract">check which vision pipeline you're using</a>. Verify the target and yaw in telemetry before commanding a turn.</p>
 <h2 id="5-ask-for-review">5. Ask for review<a class="headerlink" href="#5-ask-for-review" title="Permanent link">&para;</a></h2>
-<p>Check that your practice class has one <code>new Robot(...)</code>, no motor lookups, one <code>robot.update()</code> per loop pass, and <code>robot.stop()</code> in <code>finally</code>. In the <a href="../workflow/">pull request</a>, list the controls you kept, changed and haven't ported. Tell the reviewer which checks you ran on hardware and which you only compiled.</p>
+<p>Check that your practice class has one <code>new Robot(...)</code>, no motor lookups, one <code>robot.update()</code> per loop pass, and <code>robot.stop()</code> in <code>finally</code>. In the <a href="../workflow/">pull request</a>, list your controls and the expected response to each one. Tell the reviewer which checks you ran on hardware and which you only compiled.</p>
 
 
 

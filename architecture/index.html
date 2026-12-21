@@ -418,7 +418,7 @@
   <span class="md-ellipsis">
     
   
-    Migrate a standalone TeleOp
+    Build a TeleOp with subsystems
   
 
     
@@ -698,7 +698,7 @@
 <li><strong><code>implements</code> defines a contract.</strong> <code>Intake implements Subsystem</code>, so it provides <code>init()</code>, <code>update()</code> and <code>stop()</code>. Its extra commands, such as <code>toggle()</code>, belong to <code>Intake</code>, not to every subsystem.</li>
 <li><strong>A field gives one object access to another.</strong> An OpMode creates one <code>Robot</code>. <code>Robot</code> holds a <code>public final Intake intake</code> and four other subsystem references. <code>final</code> prevents replacing the object; calling its methods can still change its state.</li>
 </ul>
-<p><code>MainTeleOpRed</code> and <code>MainTeleOpBlue</code> inherit their shared loop from <code>MainTeleOpBase</code> and override <code>getAlliance()</code>. That base still maps devices directly. Inheriting from it does <strong>not</strong> give you <code>robot.drive</code>. Use the <a href="../teleop-migration/">migration tutorial</a> for a separate practice implementation.</p>
+<p><code>MainTeleOpRed</code> and <code>MainTeleOpBlue</code> inherit their shared loop from <code>MainTeleOpBase</code> and override <code>getAlliance()</code>. This lets both alliances share <a href="../opmodes/">driver controls</a> while selecting different aiming targets.</p>
 <h2 id="follow-one-control-loop">Follow one control loop<a class="headerlink" href="#follow-one-control-loop" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Construct.</strong> Pass the SDK's original <code>hardwareMap</code> and <code>telemetry</code> to <code>new Robot(hardwareMap, telemetry)</code>. The constructor creates shared telemetry for the Driver Station and Dashboard, then constructs the subsystem objects.</li>
@@ -776,13 +776,13 @@
         
         
           
-          <a href="../teleop-migration/" class="md-footer__link md-footer__link--next" aria-label="Next: Migrate a standalone TeleOp">
+          <a href="../teleop-migration/" class="md-footer__link md-footer__link--next" aria-label="Next: Build a TeleOp with subsystems">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Migrate a standalone TeleOp
+                Build a TeleOp with subsystems
               </div>
             </div>
             <div class="md-footer__button md-icon">

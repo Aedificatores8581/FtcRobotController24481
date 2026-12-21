@@ -336,7 +336,7 @@
   <span class="md-ellipsis">
     
   
-    Migrate a standalone TeleOp
+    Build a TeleOp with subsystems
   
 
     
@@ -804,7 +804,7 @@
 <h1 id="competition-opmodes">Competition OpModes<a class="headerlink" href="#competition-opmodes" title="Permanent link">&para;</a></h1>
 <p>Select the <strong>registered name</strong> on the Driver Station. <code>@TeleOp</code> and <code>@Autonomous</code> specify the name and group. <code>@Disabled</code> hides an entry even if the file compiles. A folder called <code>tests</code> does not prevent a program from running.</p>
 <h2 id="main-teleop-red-and-blue">Main TeleOp Red and Blue<a class="headerlink" href="#main-teleop-red-and-blue" title="Permanent link">&para;</a></h2>
-<p><code>Main TeleOp Red</code> and <code>Main TeleOp Blue</code> (group <code>Main</code>) override <code>getAlliance()</code> in <a href="https://github.com/Aedificatores8581/FtcRobotController24481/blob/master/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/teleop/MainTeleOpBase.java">MainTeleOpBase</a>. That base maps the hardware, processes both gamepads and writes motor power directly.</p>
+<p><code>Main TeleOp Red</code> and <code>Main TeleOp Blue</code> (group <code>Main</code>) share both gamepads' controls through <a href="https://github.com/Aedificatores8581/FtcRobotController24481/blob/master/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/teleop/MainTeleOpBase.java">MainTeleOpBase</a>. Each overrides <code>getAlliance()</code> to select the appropriate targets.</p>
 <div class="admonition warning">
 <p class="admonition-title">Before START</p>
 <p>The active TeleOp initializes the feeder to 0.04 and the flywheel toggle starts on. Expect the wheel to spin at START. This differs from the <a href="../teleop-migration/">practice TeleOp</a>.</p>
