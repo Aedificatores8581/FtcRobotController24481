@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://aedificatores8581.github.io/FtcRobotController24481/architecture/">
       
       
-        <link rel="prev" href="../blue-teleop/">
+        <link rel="prev" href="../workflow/">
       
       
-        <link rel="next" href="../teleop-migration/">
+        <link rel="next" href="../lifecycle/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>Robot and inheritance - Cobalt Chaos | FTC 24481</title>
+        <title>Robot and subsystem objects - Cobalt Chaos | FTC 24481</title>
       
     
     
@@ -74,7 +74,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#robot-and-inheritance" class="md-skip">
+        <a href="#robot-and-subsystem-objects" class="md-skip">
           Skip to content
         </a>
       
@@ -110,7 +110,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Robot and inheritance
+              Robot and subsystem objects
             
           </span>
         </div>
@@ -259,33 +259,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href=".." class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Get started
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
     
     
     
@@ -300,17 +273,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-    Blue alliance
+    Get started
   
 
     
@@ -321,12 +294,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Blue alliance
+    Get started
   
 
           </label>
@@ -339,14 +312,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../blue-auto/" class="md-nav__link">
+      <a href=".." class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Autonomous
+    Set up TeamCode
   
 
     
@@ -367,14 +340,70 @@
   
   
     <li class="md-nav__item">
-      <a href="../blue-teleop/" class="md-nav__link">
+      <a href="../build/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Main TeleOp
+    Build and run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../teleop-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write a practice TeleOp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Submit a change
   
 
     
@@ -417,17 +446,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-    Developer guide
+    How it works
   
 
     
@@ -438,12 +467,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_3">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Developer guide
+    How it works
   
 
           </label>
@@ -472,7 +501,7 @@
   <span class="md-ellipsis">
     
   
-    Robot and inheritance
+    Robot and subsystem objects
   
 
     
@@ -490,7 +519,7 @@
   <span class="md-ellipsis">
     
   
-    Robot and inheritance
+    Robot and subsystem objects
   
 
     
@@ -520,6 +549,28 @@
     <span class="md-ellipsis">
       
         Choose the right Java relationship
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-new-robot-creates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What new Robot(...) creates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-references-one-intake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two references, one intake
       
     </span>
   </a>
@@ -564,14 +615,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../teleop-migration/" class="md-nav__link">
+      <a href="../lifecycle/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Build a TeleOp with subsystems
+    Init, update and stop
   
 
     
@@ -592,14 +643,213 @@
   
   
     <li class="md-nav__item">
-      <a href="../workflow/" class="md-nav__link">
+      <a href="../base-opmodes/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Git and pull requests
+    Base OpModes and reuse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constants and tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Current competition OpModes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Current competition OpModes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opmodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Weekly guide and controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../blue-auto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blue autonomous
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../blue-teleop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blue TeleOp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red autonomous and TeleOp
   
 
     
@@ -650,7 +900,7 @@
   <span class="md-ellipsis">
     
   
-    Reference
+    Student to-dos
   
 
     
@@ -663,6 +913,93 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Student to-dos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../todos/main-teleop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Port both Main TeleOps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -687,34 +1024,6 @@
     
   
     Subsystem API
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../opmodes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Competition OpModes
   
 
     
@@ -801,6 +1110,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-new-robot-creates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What new Robot(...) creates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-references-one-intake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two references, one intake
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-one-control-loop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -842,8 +1173,9 @@
   
 
 
-<h1 id="robot-and-inheritance">Robot and inheritance<a class="headerlink" href="#robot-and-inheritance" title="Permanent link">&para;</a></h1>
-<p>The OpMode decides <strong>what to do</strong>. A subsystem knows <strong>how to operate a device</strong>. <code>Robot</code> creates and calls the subsystems in a fixed order.</p>
+<h1 id="robot-and-subsystem-objects">Robot and subsystem objects<a class="headerlink" href="#robot-and-subsystem-objects" title="Permanent link">&para;</a></h1>
+<p><code>Robot</code> is the Java object that groups the team's shared mechanisms and sensors for one OpMode run. It is not the physical robot or a program you select on the Driver Station. The OpMode decides <strong>what to do</strong>. Each subsystem knows <strong>how to operate its devices</strong>.</p>
+<p>This chapter explains the design. Students maintain current buttons, tag choices and routes in <a href="../opmodes/">Current competition OpModes</a> each week.</p>
 <p>For example, a driver presses the right bumper. The TeleOp detects the press and calls <code>robot.intake.toggle()</code>. <code>Intake</code> decides whether to switch both motors on or off. The TeleOp never needs to know their port names or power signs.</p>
 <h2 id="choose-the-right-java-relationship">Choose the right Java relationship<a class="headerlink" href="#choose-the-right-java-relationship" title="Permanent link">&para;</a></h2>
 <ul>
@@ -852,23 +1184,45 @@
 <li><strong>A field gives one object access to another.</strong> An OpMode creates one <code>Robot</code>. <code>Robot</code> holds a <code>public final Intake intake</code> and four other subsystem references. <code>final</code> prevents replacing the object; calling its methods can still change its state.</li>
 </ul>
 <p><code>MainTeleOpRed</code> and <code>MainTeleOpBlue</code> inherit their shared loop from <code>MainTeleOpBase</code> and override <code>getAlliance()</code>. This lets both alliances share <a href="../opmodes/">driver controls</a> while selecting different aiming targets.</p>
-<h2 id="follow-one-control-loop">Follow one control loop<a class="headerlink" href="#follow-one-control-loop" title="Permanent link">&para;</a></h2>
+<h2 id="what-new-robot-creates">What <code>new Robot(...)</code> creates<a class="headerlink" href="#what-new-robot-creates" title="Permanent link">&para;</a></h2>
+<p>In the <a href="../teleop-migration/">practice TeleOp</a>, <code>Robot robot = new Robot(hardwareMap, telemetry);</code> creates an object and stores a reference to it in a local variable. In <a href="../base-opmodes/">AutoBase</a>, the reference goes into a <code>protected</code> field so the route and inherited helper methods can all use it.</p>
 <ol>
-<li><strong>Construct.</strong> Pass the SDK's original <code>hardwareMap</code> and <code>telemetry</code> to <code>new Robot(hardwareMap, telemetry)</code>. The constructor creates shared telemetry for the Driver Station and Dashboard, then constructs the subsystem objects.</li>
-<li><strong>Initialize.</strong> Call <code>robot.init()</code> once before START. It tries each subsystem separately and logs success or a warning. Keep the robot still for the Pinpoint reset.</li>
-<li><strong>Decide.</strong> Read controls and the most recent sensor values. Resolve competing requests, then send one final request per mechanism. Send a zero drive request when the driver releases the sticks.</li>
-<li><strong>Update.</strong> Add your telemetry to <code>robot.telemetry</code> and call <code>robot.update()</code> once. It calls initialized subsystems in order: <code>drive</code>, <code>odo</code>, <code>launcher</code>, <code>intake</code>, <code>vision</code>. It then sends the combined telemetry.</li>
-<li><strong>Stop.</strong> In a <code>LinearOpMode</code>, put <code>robot.stop()</code> in <code>finally</code>. In an iterative <code>OpMode</code>, call it from <code>stop()</code>. Clean up devices outside <code>Robot</code> separately.</li>
+<li>The SDK provides a <code>hardwareMap</code> for finding configured devices and a telemetry destination. Pass the original pair to <code>Robot</code> once per run, outside the loop.</li>
+<li>The constructor creates one <code>MultipleTelemetry</code> and passes it and the hardware map to five new objects: <code>Drivetrain</code>, <code>Odometry</code>, <code>Launcher</code>, <code>Intake</code> and <code>Vision</code>.</li>
+<li>The constructor stores each reference twice: once in a named field and once in a private array. It also allocates a parallel <code>boolean[]</code> named <code>initOk</code>. Each entry starts as <code>false</code>.</li>
+<li><code>robot.init()</code> asks those objects to look up their devices and configure them. Creating an <code>Intake</code> and finding the two motors are separate operations.</li>
 </ol>
-<p><code>drive.drive()</code> stores a request for the next update. <code>intake.on()</code> writes motor power immediately. Pinpoint and camera readings refresh during the update, so a decision made before it uses the previous sample. Don't add another full update just to flush telemetry.</p>
-<div class="admonition warning">
-<p class="admonition-title">A skipped subsystem still has a Java object</p>
-<p><code>Robot</code> uses a private <code>initOk</code> array to skip failed subsystems in <code>update()</code> and <code>stop()</code>. It does not guard calls such as <code>robot.intake.on()</code>. A non-null <code>robot.intake</code> does not prove both motors were found. Stop at INIT and correct the configuration.</p>
-</div>
+<h2 id="two-references-one-intake">Two references, one intake<a class="headerlink" href="#two-references-one-intake" title="Permanent link">&para;</a></h2>
+<p>These lines come from the <code>Robot</code> constructor:</p>
+<div class="highlight"><pre><span></span><code><span class="n">drive</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Drivetrain</span><span class="p">(</span><span class="n">hardwareMap</span><span class="p">,</span><span class="w"> </span><span class="n">telemetry</span><span class="p">);</span>
+<span class="n">odo</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Odometry</span><span class="p">(</span><span class="n">hardwareMap</span><span class="p">,</span><span class="w"> </span><span class="n">telemetry</span><span class="p">);</span>
+<span class="n">launcher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Launcher</span><span class="p">(</span><span class="n">hardwareMap</span><span class="p">,</span><span class="w"> </span><span class="n">telemetry</span><span class="p">);</span>
+<span class="n">intake</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Intake</span><span class="p">(</span><span class="n">hardwareMap</span><span class="p">,</span><span class="w"> </span><span class="n">telemetry</span><span class="p">);</span>
+<span class="n">vision</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Vision</span><span class="p">(</span><span class="n">hardwareMap</span><span class="p">,</span><span class="w"> </span><span class="n">telemetry</span><span class="p">);</span>
+<span class="c1">// Logging omitted.</span>
+<span class="n">subsystems</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Subsystem</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="n">drive</span><span class="p">,</span><span class="w"> </span><span class="n">odo</span><span class="p">,</span><span class="w"> </span><span class="n">launcher</span><span class="p">,</span><span class="w"> </span><span class="n">intake</span><span class="p">,</span><span class="w"> </span><span class="n">vision</span><span class="p">};</span>
+<span class="n">initOk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">boolean</span><span class="o">[</span><span class="n">subsystems</span><span class="p">.</span><span class="na">length</span><span class="o">]</span><span class="p">;</span>
+</code></pre></div>
+<p>The array holds references, not copies. Inside <code>Robot</code>, <code>intake</code> and <code>subsystems[3]</code> point to the same object. The declared type determines which methods Java lets you call:</p>
+<ul>
+<li><code>robot.intake</code> has type <code>Intake</code>. An OpMode can call <code>toggle()</code> on it. The object remembers its private <code>running</code> flag after the method returns.</li>
+<li><code>subsystems[3]</code> has type <code>Subsystem</code>. The loop can call <code>update()</code> without knowing about rollers. Java runs <code>Intake.update()</code> on that same object, which reports the <code>running</code> flag.</li>
+</ul>
+<p>This is <strong>composition</strong>: <code>Robot</code> has an intake. A route inherits access to <code>robot</code> from <code>AutoBase</code>; it does not inherit motor objects or extend <code>Intake</code>. <code>Subsystem</code> supplies method signatures, not shared motor state.</p>
+<p>The entire contract fits in three methods. There is no <code>toggle()</code> here because a camera and a drivetrain do not need an intake command.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">Subsystem</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">init</span><span class="p">();</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">update</span><span class="p">();</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">stop</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The objects stay reachable through <code>robot</code> across loop iterations. Creating them again inside the loop would reset state such as the launcher timer and discard the previous initialization results. After a run, objects with no remaining references become eligible for Java garbage collection. That does not switch off hardware. <a href="../lifecycle/#stop-release-the-outputs">Call <code>stop()</code> explicitly</a>.</p>
+<h2 id="follow-one-control-loop">Follow one control loop<a class="headerlink" href="#follow-one-control-loop" title="Permanent link">&para;</a></h2>
+<p>Read <a href="../lifecycle/">Init, update and stop</a> for a pass through all five objects, including when motor writes happen and how the Driver Station receives the result.</p>
 <h2 id="add-a-subsystem">Add a subsystem<a class="headerlink" href="#add-a-subsystem" title="Permanent link">&para;</a></h2>
 <p>For a new mechanism such as a lift:</p>
 <ol>
-<li>Add hardware names to <code>RobotConstants</code>. Put adjustable values in a configuration class, not in button handling.</li>
+<li>Add hardware names to <code>RobotConstants</code>. Put adjustable values in a <a href="../configuration/">configuration class</a>, not in button handling.</li>
 <li>Create <code>subsystems/Lift.java</code> implementing <code>Subsystem</code>. Store <code>HardwareMap</code> and <code>Telemetry</code> in its constructor. Map hardware and select a safe initial state in <code>init()</code>.</li>
 <li>Expose commands that describe the mechanism, such as <code>raise()</code> and <code>hold()</code>. Keep motor references private. Never read a gamepad or wait in <code>update()</code>.</li>
 <li>Implement <code>stop()</code> to make the mechanism safe. Test it even if START never occurs.</li>
@@ -912,7 +1266,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../blue-teleop/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Main TeleOp">
+          <a href="../workflow/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Submit a change">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -922,20 +1276,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Main TeleOp
+                Submit a change
               </div>
             </div>
           </a>
         
         
           
-          <a href="../teleop-migration/" class="md-footer__link md-footer__link--next" aria-label="Next: Build a TeleOp with subsystems">
+          <a href="../lifecycle/" class="md-footer__link md-footer__link--next" aria-label="Next: Init, update and stop">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Build a TeleOp with subsystems
+                Init, update and stop
               </div>
             </div>
             <div class="md-footer__button md-icon">

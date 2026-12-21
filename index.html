@@ -14,7 +14,7 @@
       
       
       
-        <link rel="next" href="blue-auto/">
+        <link rel="next" href="build/">
       
       
         
@@ -25,7 +25,7 @@
     
     
       
-        <title>Cobalt Chaos | FTC 24481</title>
+        <title>Set up TeamCode - Cobalt Chaos | FTC 24481</title>
       
     
     
@@ -108,7 +108,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Get started
+              Set up TeamCode
             
           </span>
         </div>
@@ -208,42 +208,6 @@
     <div class="md-container" data-md-component="container">
       
   
-    <section class="field" aria-labelledby="guide-title">
-      <div class="md-grid field-inner">
-        <div class="field-copy">
-          <div class="field-label"><span>FTC #24481</span> BIOBUZZ</div>
-          <h1 id="guide-title">Cobalt Chaos <span>Developer guide</span></h1>
-          <p>Build your first TeleOp, trace a driver input to a motor, or look up the controls before a match.</p>
-          <div class="field-actions">
-            <a href="#build-the-robot-controller">Set up the project <span aria-hidden="true">↓</span></a>
-            <a href="teleop-migration/">Write a TeleOp <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
-        <img src="assets/chassis.svg" alt="" width="540" height="340">
-      </div>
-    </section>
-    <nav class="md-grid shortcuts" aria-label="Quick reference">
-      
-        <a href="blue-auto/">
-          <span class="md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 10H5L3 8l2-2h6V3l1-1 1 1v1h6l2 2-2 2h-6v2h6l2 2-2 2h-6v6a2 2 0 0 1 2 2H9a2 2 0 0 1 2-2z"/></svg></span>
-          <span><strong>Blue autonomous</strong>Tag scans and parking routes</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      
-        <a href="blue-teleop/">
-          <span class="md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.5 7a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5c-1.71 0-3.23-.78-4.24-2h-2.52c-1.01 1.22-2.53 2-4.24 2A5.5 5.5 0 0 1 1 12.5 5.5 5.5 0 0 1 6.5 7zm-11 2A3.5 3.5 0 0 0 3 12.5 3.5 3.5 0 0 0 6.5 16c1.4 0 2.6-.82 3.16-2h4.68c.56 1.18 1.76 2 3.16 2a3.5 3.5 0 0 0 3.5-3.5A3.5 3.5 0 0 0 17.5 9zm-.75 1.25h1.5v1.5h1.5v1.5h-1.5v1.5h-1.5v-1.5h-1.5v-1.5h1.5zm11 2.25a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m2-2a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1"/></svg></span>
-          <span><strong>Blue TeleOp</strong>Driver controls and automatic aim</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      
-        <a href="subsystems/">
-          <span class="md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 2a2 2 0 0 0-2 2 2 2 0 0 0 2 2 2 2 0 0 0 2-2 2 2 0 0 0-2-2m-2 12c-.25 0-.46-.18-.5-.42l-.37-2.65c-.63-.25-1.17-.59-1.69-.99l-2.49 1.01c-.22.08-.49 0-.61-.22l-2-3.46a.493.493 0 0 1 .12-.64l2.11-1.66L4.5 12l.07-1-2.11-1.63a.493.493 0 0 1-.12-.64l2-3.46c.12-.22.39-.31.61-.22l2.49 1c.52-.39 1.06-.73 1.69-.98l.37-2.65c.04-.24.25-.42.5-.42h4c.25 0 .46.18.5.42l.37 2.65c.63.25 1.17.59 1.69.98l2.49-1c.22-.09.49 0 .61.22l2 3.46c.13.22.07.49-.12.64L19.43 11l.07 1-.07 1 2.11 1.63c.19.15.25.42.12.64l-2 3.46c-.12.22-.39.31-.61.22l-2.49-1c-.52.39-1.06.73-1.69.98l-.37 2.65c-.04.24-.25.42-.5.42zm1.25-18-.37 2.61c-1.2.25-2.26.89-3.03 1.78L5.44 7.35l-.75 1.3L6.8 10.2a5.55 5.55 0 0 0 0 3.6l-2.12 1.56.75 1.3 2.43-1.04c.77.88 1.82 1.52 3.01 1.76l.37 2.62h1.52l.37-2.61c1.19-.25 2.24-.89 3.01-1.77l2.43 1.04.75-1.3-2.12-1.55c.4-1.17.4-2.44 0-3.61l2.11-1.55-.75-1.3-2.41 1.04a5.42 5.42 0 0 0-3.03-1.77L12.75 4z"/></svg></span>
-          <span><strong>Subsystem API</strong>Methods and hardware names</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      
-    </nav>
-  
 
       
         
@@ -295,6 +259,60 @@
   
   
   
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
     <li class="md-nav__item md-nav__item--active">
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
@@ -310,7 +328,7 @@
   <span class="md-ellipsis">
     
   
-    Get started
+    Set up TeamCode
   
 
     
@@ -328,7 +346,7 @@
   <span class="md-ellipsis">
     
   
-    Get started
+    Set up TeamCode
   
 
     
@@ -376,10 +394,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-build-without-installing" class="md-nav__link">
+  <a href="#2-find-the-right-code" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Build without installing
+        2. Find the right code
       
     </span>
   </a>
@@ -387,21 +405,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-find-the-right-code" class="md-nav__link">
+  <a href="#3-check-your-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Find the right code
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#4-verify-on-the-robot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Verify on the robot
+        3. Check your setup
       
     </span>
   </a>
@@ -411,6 +418,98 @@
     </ul>
   
 </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build and run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="teleop-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write a practice TeleOp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Submit a change
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
       
     </li>
   
@@ -446,7 +545,7 @@
   <span class="md-ellipsis">
     
   
-    Blue alliance
+    How it works
   
 
     
@@ -462,7 +561,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Blue alliance
+    How it works
   
 
           </label>
@@ -475,14 +574,14 @@
   
   
     <li class="md-nav__item">
-      <a href="blue-auto/" class="md-nav__link">
+      <a href="architecture/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Autonomous
+    Robot and subsystem objects
   
 
     
@@ -503,14 +602,70 @@
   
   
     <li class="md-nav__item">
-      <a href="blue-teleop/" class="md-nav__link">
+      <a href="lifecycle/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Main TeleOp
+    Init, update and stop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="base-opmodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base OpModes and reuse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constants and tuning
   
 
     
@@ -561,7 +716,7 @@
   <span class="md-ellipsis">
     
   
-    Developer guide
+    Current competition OpModes
   
 
     
@@ -577,7 +732,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Developer guide
+    Current competition OpModes
   
 
           </label>
@@ -590,14 +745,14 @@
   
   
     <li class="md-nav__item">
-      <a href="architecture/" class="md-nav__link">
+      <a href="opmodes/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Robot and inheritance
+    Weekly guide and controls
   
 
     
@@ -618,14 +773,14 @@
   
   
     <li class="md-nav__item">
-      <a href="teleop-migration/" class="md-nav__link">
+      <a href="blue-auto/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Build a TeleOp with subsystems
+    Blue autonomous
   
 
     
@@ -646,14 +801,42 @@
   
   
     <li class="md-nav__item">
-      <a href="workflow/" class="md-nav__link">
+      <a href="blue-teleop/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Git and pull requests
+    Blue TeleOp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Red autonomous and TeleOp
   
 
     
@@ -704,7 +887,7 @@
   <span class="md-ellipsis">
     
   
-    Reference
+    Student to-dos
   
 
     
@@ -717,6 +900,93 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Student to-dos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="todos/main-teleop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Port both Main TeleOps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -741,34 +1011,6 @@
     
   
     Subsystem API
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="opmodes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Competition OpModes
   
 
     
@@ -866,10 +1108,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-build-without-installing" class="md-nav__link">
+  <a href="#2-find-the-right-code" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Build without installing
+        2. Find the right code
       
     </span>
   </a>
@@ -877,21 +1119,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-find-the-right-code" class="md-nav__link">
+  <a href="#3-check-your-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Find the right code
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#4-verify-on-the-robot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Verify on the robot
+        3. Check your setup
       
     </span>
   </a>
@@ -919,8 +1150,9 @@
 
 
 <h1 id="build-the-robot-controller">Build the Robot Controller<a class="headerlink" href="#build-the-robot-controller" title="Permanent link">&para;</a></h1>
-<p>Use this guide to build Cobalt Chaos's BIOBUZZ app from <code>master</code>. An <strong>OpMode</strong> is the Java program you select on the Driver Station. TeleOp programs read driver input. Autonomous programs run a sequence after START.</p>
-<p><strong>Writing a TeleOp?</strong> Start with <a href="teleop-migration/">Build a TeleOp with Robot and subsystems</a>. You'll use the sticks to drive and a bumper to toggle the intake.</p>
+<p>Start with the team's Android project. You can build it and write your first OpMode without a robot.</p>
+<p><strong>Already set up?</strong> <a href="build/">Build and run the app</a> or <a href="teleop-migration/">write a practice TeleOp</a>.</p>
+<p><strong>Reading the code?</strong> Start with <a href="architecture/">Robot and subsystem objects</a>. Then <a href="lifecycle/">trace one loop</a>, <a href="base-opmodes/">follow a Blue route through its base class</a> and <a href="configuration/">find the setting that controls a mechanism</a>.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Install Git and Android Studio Narwhal 3 Feature Drop or later. Use the Gradle wrapper included in the project.</li>
@@ -934,13 +1166,8 @@
 git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>practice-teleop
 </code></pre></div>
 <p>In Android Studio, choose <strong>File → Open</strong>, select the folder containing <code>settings.gradle</code>, and wait for Gradle sync. Install the SDK components Android Studio requests. Do not open <code>TeamCode</code> by itself.</p>
-<h2 id="2-build-without-installing">2. Build without installing<a class="headerlink" href="#2-build-without-installing" title="Permanent link">&para;</a></h2>
-<p>Open <strong>View → Tool Windows → Terminal</strong>. On macOS or Linux, run:</p>
-<div class="highlight"><pre><span></span><code>./gradlew<span class="w"> </span>:TeamCode:assembleDebug
-</code></pre></div>
-<p>On Windows, run <code>.\gradlew.bat :TeamCode:assembleDebug</code>. Expect <code>BUILD SUCCESSFUL</code>. If the build fails, start with the <a href="troubleshooting/">first reported error</a>.</p>
-<h2 id="3-find-the-right-code">3. Find the right code<a class="headerlink" href="#3-find-the-right-code" title="Permanent link">&para;</a></h2>
-<p>Open <code>TeamCode/src/main/java/org/firstinspires/ftc/teamcode/</code>. Paths in this guide start there unless stated otherwise.</p>
+<h2 id="2-find-the-right-code">2. Find the right code<a class="headerlink" href="#2-find-the-right-code" title="Permanent link">&para;</a></h2>
+<p>Open <code>TeamCode/src/main/java/org/firstinspires/ftc/teamcode/</code>. An <strong>OpMode</strong> is the program you select on the Driver Station. TeleOp reads driver inputs. Autonomous runs a sequence after START.</p>
 <ul>
 <li><strong>Change a driver button:</strong> Start in <code>opmodes/teleop/</code>. <a href="opmodes/">Check the active controls</a> before editing.</li>
 <li><strong>Change an autonomous step:</strong> Open the selected class in <code>opmodes/auto/</code>. For shared movement or shooting behavior, open <code>AutoBase.java</code>.</li>
@@ -948,15 +1175,8 @@ git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </sp
 <li><strong>Run a diagnostic:</strong> Inspect <code>opmodes/tests/</code> first. Some tests drive or fire automatically.</li>
 </ul>
 <p><code>FtcRobotController/</code> contains FIRST's SDK integration and samples. Copy a sample into TeamCode if needed. Don't edit the SDK to change your robot.</p>
-<h2 id="4-verify-on-the-robot">4. Verify on the robot<a class="headerlink" href="#4-verify-on-the-robot" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Ask a mentor to confirm that the robot is available. Installing replaces the Robot Controller app on the selected device.</li>
-<li>Remove game pieces, secure the robot with wheels clear and keep hands away from moving parts. Assign someone to STOP.</li>
-<li>Select the <strong>TeamCode</strong> run configuration and the correct Control Hub in Android Studio. Choose <strong>Run</strong>.</li>
-<li>On the Driver Station, select the exact practice OpMode name. Tap <strong>INIT</strong> with the robot still. Check telemetry for skipped hardware. If anything required is missing, press <strong>STOP</strong> before START.</li>
-<li>Test one control at a time. Release it, verify the expected response and press <strong>STOP</strong>. Record the OpMode, configuration and results in your <a href="workflow/">pull request</a>.</li>
-</ol>
-<p>For device setup, see <a href="https://ftc-docs.firstinspires.org/programming_resources/android_studio_java/Android-Studio-Tutorial.html">FIRST's Android Studio guide</a>.</p>
+<h2 id="3-check-your-setup">3. Check your setup<a class="headerlink" href="#3-check-your-setup" title="Permanent link">&para;</a></h2>
+<p><a href="build/#build-without-installing">Build without installing</a> before editing Java. A successful first build gives you a baseline for your changes.</p>
 
 
 
@@ -993,13 +1213,13 @@ git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </sp
         
         
           
-          <a href="blue-auto/" class="md-footer__link md-footer__link--next" aria-label="Next: Autonomous">
+          <a href="build/" class="md-footer__link md-footer__link--next" aria-label="Next: Build and run">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Autonomous
+                Build and run
               </div>
             </div>
             <div class="md-footer__button md-icon">
