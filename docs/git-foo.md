@@ -1,4 +1,4 @@
-# Git Basics for BIOBUZZ
+# Git Basics
 
 Imagine you want to try a new intake button without changing the code our programmers are testing. A **branch** gives you a place to experiment. A **commit** is a checkpoint you can come back to. A **push** sends your checkpoints to GitHub.
 
