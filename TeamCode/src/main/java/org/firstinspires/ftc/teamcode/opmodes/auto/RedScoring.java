@@ -18,6 +18,7 @@ public class RedScoring extends AutoBase {
 
         if (scanForTip(RobotConstants.TAG_RED_SCORING_MIN, RobotConstants.TAG_RED_SCORING_MAX,
                 LauncherConfig.LONG_SCAN_TIME)) {
+            waitSeconds(1.0);
             shoot();
         } else {
             robot.launcher.stopFlywheel();
@@ -29,9 +30,10 @@ public class RedScoring extends AutoBase {
     private void leaveAndPark() {
         double p = RobotConstants.AUTO_POWER;
 
-        driveInches(24, p);
+        driveInches(22, p);
         turnToDegrees(-90, p);
         driveInches(41, p);
+        driveSeconds(3.0, p);
         driveSeconds(0.25, -p);
     }
 }

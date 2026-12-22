@@ -41,11 +41,10 @@ public class redaudienceraydenstest extends LinearOpMode {
     private static final int MAX_TAG_ID = RobotConstants.TAG_RED_AUDIENCE_MAX;
 
     // Stuck skip (non-final path steps only): if the robot moves less than STUCK_DISTANCE_IN inches
-    // (and turns less than STUCK_TURN_DEG) for STUCK_TIME_SEC, give up on that path and go to the next step.
-    // Shooting / scanning / turn-to-face / final park steps never use this.
+    // for STUCK_TIME_SEC seconds (not turning is fine), give up on that path and go to the next step.
+    // Shooting / scanning / turn-to-face steps never use this.
     private static final double STUCK_DISTANCE_IN = 1.0;
-    private static final double STUCK_TIME_SEC = 1.5;
-    private static final double STUCK_TURN_DEG = 10.0;
+    private static final double STUCK_TIME_SEC = 3.0;
 
     // Anti-drift while shooting: stops Pedro hold() (which uses FLOAT) and pushes opposite
     // any detected drift away from where the robot stopped to shoot.
@@ -65,8 +64,7 @@ public class redaudienceraydenstest extends LinearOpMode {
     private final Pose point3 = poseFactory.of(61.4582, 6.9177, -1.2911);
     private final Pose point4 = poseFactory.of(61.3908, 10.8231, 90.9888);
     private final Pose point5 = poseFactory.of(23.9833, 62.9943, 92.3413);
-    private final Pose point5Control1 = poseFactory.of(25.3151, 30.4226, 0);
-    private final Pose point6 = poseFactory.of(10, 98.62, 90);
+    private final Pose point6 = poseFactory.of(11.6479, 95.1311, 90.1966);
 
     // ---- Standalone mini PedroAutoBase state ----
     private Follower follower;
@@ -105,7 +103,10 @@ public class redaudienceraydenstest extends LinearOpMode {
                 // Turn intake off for Path 5 and drive to final park (never stuck-skip the final park path)
                 intakeOffCommand(),
                 followStep(5, "Path 5 (Intake Off)", path5()),
-                followParkStep(6, "Path 6 (Park)", path6())
+                followParkStep(6, "Path 6 (Park)", path6()),
+
+                // Hold the final resting pose until autonomous ends (drives back if bumped)
+                holdFinalPositionCommand()
         );
     }
 
@@ -215,7 +216,7 @@ public class redaudienceraydenstest extends LinearOpMode {
     }
 
     public Path path5() {
-        return Paths.curve(point4, point5Control1, point5).tangent();
+        return Paths.line(point4, point5).tangent();
     }
 
     public Path path6() {
@@ -279,20 +280,116 @@ public class redaudienceraydenstest extends LinearOpMode {
         );
     }
 
-    // Final park path: never abort early with stuck-skip, and wait until Foresight finishes settling at the endpoint.
+    // Final park path: follow with Foresight, and if it stalls, veers off course, or finishes
+    // away from the endpoint, use shoot-drift correction (counterShootingDrift) to drive back onto path.endPose().
     private Command followParkStep(int step, String label, Path path) {
+        ElapsedTime stuckTimer = new ElapsedTime();
+        Pose[] lastProgressPose = {null};
+        double[] closestDistToTarget = {Double.POSITIVE_INFINITY};
+        double[] lastProgressDist = {Double.POSITIVE_INFINITY};
+        boolean[] correcting = {false};
+        Pose targetPose = path.endPose();
+
         return sequential(
                 instant(() -> {
                     stepCounter = step;
                     stepName = label;
                 }),
                 new CommandBuilder()
-                        .setStart(() -> follower.follow(path))
-                        .setDone(() -> !follower.isBusy())
+                        .setStart(() -> {
+                            correcting[0] = false;
+                            follower.follow(path);
+                            Pose startPose = follower.pose();
+                            lastProgressPose[0] = startPose;
+                            double startDist = startPose != null && targetPose != null
+                                    ? Math.hypot(startPose.x() - targetPose.x(), startPose.y() - targetPose.y())
+                                    : Double.POSITIVE_INFINITY;
+                            closestDistToTarget[0] = startDist;
+                            lastProgressDist[0] = startDist;
+                            stuckTimer.reset();
+                        })
+                        .setExecute(() -> {
+                            if (correcting[0]) {
+                                counterShootingDrift(targetPose);
+                            }
+                        })
+                        .setDone(() -> {
+                            Pose now = follower.pose();
+                            if (!correcting[0]) {
+                                if (!follower.isBusy()) {
+                                    if (isNearPose(targetPose)) {
+                                        return true;
+                                    }
+                                    correcting[0] = true;
+                                    stepName = label + " (drift fix)";
+                                    lastProgressPose[0] = now;
+                                    stuckTimer.reset();
+                                    return false;
+                                }
+                                if (now == null || targetPose == null) {
+                                    lastProgressPose[0] = now;
+                                    stuckTimer.reset();
+                                    return false;
+                                }
+                                double distToTarget = Math.hypot(now.x() - targetPose.x(), now.y() - targetPose.y());
+                                boolean veeredOffCourse = distToTarget > closestDistToTarget[0] + 3.0;
+                                if (distToTarget < closestDistToTarget[0]) {
+                                    closestDistToTarget[0] = distToTarget;
+                                }
+                                if (distToTarget <= lastProgressDist[0] - STUCK_DISTANCE_IN) {
+                                    lastProgressDist[0] = distToTarget;
+                                    lastProgressPose[0] = now;
+                                    stuckTimer.reset();
+                                    return false;
+                                }
+                                if (veeredOffCourse || stuckTimer.seconds() >= STUCK_TIME_SEC) {
+                                    correcting[0] = true;
+                                    stepName = label + " (drift fix)";
+                                    lastProgressPose[0] = now;
+                                    stuckTimer.reset();
+                                }
+                                return false;
+                            } else {
+                                if (isNearPose(targetPose)) {
+                                    return true;
+                                }
+                                Pose ref = lastProgressPose[0];
+                                if (now == null || ref == null) {
+                                    lastProgressPose[0] = now;
+                                    stuckTimer.reset();
+                                    return false;
+                                }
+                                double moved = Math.hypot(now.x() - ref.x(), now.y() - ref.y());
+                                if (moved >= STUCK_DISTANCE_IN) {
+                                    lastProgressPose[0] = now;
+                                    stuckTimer.reset();
+                                    return false;
+                                }
+                                return stuckTimer.seconds() >= STUCK_TIME_SEC;
+                            }
+                        })
+                        .setEnd(interrupted -> {
+                            if (follower != null) follower.stop();
+                        })
         );
     }
 
-    // Like PedroCommands.follow, but ends early if the robot is stuck (see STUCK_* constants).
+    // Holds whatever final pose the robot finished in until auto ends, driving back if bumped.
+    private Command holdFinalPositionCommand() {
+        Pose[] holdPose = {null};
+        return new CommandBuilder()
+                .setStart(() -> {
+                    stepName = "Hold final position";
+                    holdPose[0] = follower != null ? follower.pose() : null;
+                })
+                .setExecute(() -> counterShootingDrift(holdPose[0]))
+                .setDone(() -> false)
+                .setEnd(interrupted -> {
+                    if (follower != null) follower.stop();
+                });
+    }
+
+    // Like PedroCommands.follow, but ends early if the robot doesn't move STUCK_DISTANCE_IN in STUCK_TIME_SEC.
     private Command followOrSkipIfStuck(Path path) {
         ElapsedTime stuckTimer = new ElapsedTime();
         Pose[] lastProgressPose = {null};
@@ -312,8 +409,7 @@ public class redaudienceraydenstest extends LinearOpMode {
                         return false;
                     }
                     double moved = Math.hypot(now.x() - ref.x(), now.y() - ref.y());
-                    double turned = Math.abs(Math.toDegrees(Angle.error(now.heading(), ref.heading())));
-                    if (moved >= STUCK_DISTANCE_IN || turned >= STUCK_TURN_DEG) {
+                    if (moved >= STUCK_DISTANCE_IN) {
                         lastProgressPose[0] = now;
                         stuckTimer.reset();
                         return false;
@@ -328,6 +424,15 @@ public class redaudienceraydenstest extends LinearOpMode {
                     }
                     return false;
                 });
+    }
+
+    private boolean isNearPose(Pose target) {
+        if (follower == null || target == null) return true;
+        Pose now = follower.pose();
+        if (now == null) return true;
+        double dist = Math.hypot(now.x() - target.x(), now.y() - target.y());
+        double headingErrDeg = Math.abs(Math.toDegrees(Angle.error(now.heading(), target.heading())));
+        return dist <= SHOOT_DRIFT_DEADBAND_IN && headingErrDeg <= SHOOT_DRIFT_HEADING_DEADBAND_DEG;
     }
 
     private Command faceHeadingCommand(double targetHeadingRad) {
