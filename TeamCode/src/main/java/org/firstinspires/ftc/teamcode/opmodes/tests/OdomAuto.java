@@ -14,6 +14,8 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.subsystems.Odometry;
+
 import java.util.Locale;
 
 @Autonomous(name = "Odom Auto - 2 Flowers", group = "Odom")
@@ -148,15 +150,15 @@ public class OdomAuto extends LinearOpMode {
     // 4. ODOMETRY
     // ============================================================
 
-    private OdomLib.Tracker tracker;
+    private Odometry.OdomLib.Tracker tracker;
 
-    private final OdomLib.Follower follower =
-            new OdomLib.Follower();
+    private final Odometry.OdomLib.Follower follower =
+            new Odometry.OdomLib.Follower();
 
-    private OdomLib.LimelightTilt tilt;
+    private Odometry.OdomLib.LimelightTilt tilt;
 
-    private final OdomLib.LLData ll =
-            new OdomLib.LLData();
+    private final Odometry.OdomLib.LLData ll =
+            new Odometry.OdomLib.LLData();
 
     // ============================================================
     // 5. TIMERS
@@ -292,7 +294,7 @@ public class OdomAuto extends LinearOpMode {
                 && state != State.DONE
                 && state != State.FAILED) {
 
-            dt = OdomLib.clamp(
+            dt = Odometry.OdomLib.clamp(
                     loopTimer.seconds(),
                     0.001,
                     0.1
@@ -429,13 +431,13 @@ public class OdomAuto extends LinearOpMode {
         );
 
         // ODOMETRY
-        tracker = new OdomLib.Tracker(pinpoint);
+        tracker = new Odometry.OdomLib.Tracker(pinpoint);
         tracker.configure();
 
         // LIMELIGHT
-        tilt = new OdomLib.LimelightTilt(limelightServo);
+        tilt = new Odometry.OdomLib.LimelightTilt(limelightServo);
 
-        limelightServo.setPosition(OdomConfig.LL_SERVO_HOME);
+        limelightServo.setPosition(Odometry.OdomConfig.LL_SERVO_HOME);
 
         feeder.setPosition(FEEDER_CLOSED);
     }
@@ -462,16 +464,16 @@ public class OdomAuto extends LinearOpMode {
         activeShootCluster = startHiveCluster;
 
         double x = red
-                ? OdomConfig.RESET_RED_X_IN
-                : OdomConfig.RESET_BLUE_X_IN;
+                ? Odometry.OdomConfig.RESET_RED_X_IN
+                : Odometry.OdomConfig.RESET_BLUE_X_IN;
 
         double y = red
-                ? -OdomConfig.RESET_RED_Y_IN
-                : -OdomConfig.RESET_BLUE_Y_IN;
+                ? -Odometry.OdomConfig.RESET_RED_Y_IN
+                : -Odometry.OdomConfig.RESET_BLUE_Y_IN;
 
         double heading = red
-                ? -OdomConfig.RESET_RED_HEADING_DEG
-                : -OdomConfig.RESET_BLUE_HEADING_DEG;
+                ? -Odometry.OdomConfig.RESET_RED_HEADING_DEG
+                : -Odometry.OdomConfig.RESET_BLUE_HEADING_DEG;
 
         tracker.setPose(
                 x,
@@ -495,7 +497,7 @@ public class OdomAuto extends LinearOpMode {
         aimRange = 0;
         aimTy = 0;
 
-        OdomLib.readLL(
+        Odometry.OdomLib.readLL(
                 limelight,
                 ll,
                 maxLimelightStalenessMs
@@ -586,7 +588,7 @@ public class OdomAuto extends LinearOpMode {
                 -yawError * yawGain
                         - angularVelocity * rotationVelocityGain;
 
-        autoYaw = OdomLib.clamp(
+        autoYaw = Odometry.OdomLib.clamp(
                 autoYaw,
                 -maxAutoYaw,
                 maxAutoYaw
@@ -612,7 +614,7 @@ public class OdomAuto extends LinearOpMode {
 
         autoAxial += Math.signum(axialError) * axialF;
 
-        autoAxial = OdomLib.clamp(
+        autoAxial = Odometry.OdomLib.clamp(
                 autoAxial,
                 -maxAutoAxial,
                 maxAutoAxial
@@ -711,10 +713,10 @@ public class OdomAuto extends LinearOpMode {
 
                 if (done) {
 
-                    OdomLib.Pose dock =
-                            OdomLib.Targets.flower(
+                    Odometry.OdomLib.Pose dock =
+                            Odometry.OdomLib.Targets.flower(
                                     activeFlower,
-                                    OdomConfig.FLOWER_DOCK_DIST_IN
+                                    Odometry.OdomConfig.FLOWER_DOCK_DIST_IN
                             );
 
                     follower.start(
@@ -723,7 +725,7 @@ public class OdomAuto extends LinearOpMode {
                             dock.y,
                             dock.h,
                             false,
-                            OdomConfig.DOCK_SPEED_INPS
+                            Odometry.OdomConfig.DOCK_SPEED_INPS
                     );
 
                     flower.setPower(0.4);
@@ -779,16 +781,16 @@ public class OdomAuto extends LinearOpMode {
 
                 status = "COLLECTING FLOWER " + activeFlower;
 
-                if (stateTimer.seconds() >= OdomConfig.FLOWER_COLLECT_S) {
+                if (stateTimer.seconds() >= Odometry.OdomConfig.FLOWER_COLLECT_S) {
 
                     flowerVisited[activeFlower] = true;
 
                     flowersCollected++;
 
-                    OdomLib.Pose approach =
-                            OdomLib.Targets.flower(
+                    Odometry.OdomLib.Pose approach =
+                            Odometry.OdomLib.Targets.flower(
                                     activeFlower,
-                                    OdomConfig.FLOWER_APPROACH_DIST_IN
+                                    Odometry.OdomConfig.FLOWER_APPROACH_DIST_IN
                             );
 
                     follower.start(
@@ -797,7 +799,7 @@ public class OdomAuto extends LinearOpMode {
                             approach.y,
                             approach.h,
                             false,
-                            OdomConfig.DOCK_SPEED_INPS
+                            Odometry.OdomConfig.DOCK_SPEED_INPS
                     );
 
                     enterState(
@@ -826,8 +828,8 @@ public class OdomAuto extends LinearOpMode {
                         tipDetectiondone = true;
 
                         // Physically travel to the starting hive first.
-                        OdomLib.Pose shot =
-                                OdomLib.Targets.shoot(startHiveCluster);
+                        Odometry.OdomLib.Pose shot =
+                                Odometry.OdomLib.Targets.shoot(startHiveCluster);
 
                         follower.start(
                                 tracker.pose(),
@@ -884,7 +886,7 @@ public class OdomAuto extends LinearOpMode {
                 boolean done = follower.update(tracker);
 
                 status = "TRAVELING TO HIVE "
-                        + OdomLib.Field.CLUSTER_NAMES[targetCluster];
+                        + Odometry.OdomLib.Field.CLUSTER_NAMES[targetCluster];
 
                 if (done) {
 
@@ -975,10 +977,10 @@ public class OdomAuto extends LinearOpMode {
             return;
         }
 
-        OdomLib.Pose approach =
-                OdomLib.Targets.flower(
+        Odometry.OdomLib.Pose approach =
+                Odometry.OdomLib.Targets.flower(
                         activeFlower,
-                        OdomConfig.FLOWER_APPROACH_DIST_IN
+                        Odometry.OdomConfig.FLOWER_APPROACH_DIST_IN
                 );
 
         follower.start(
@@ -1020,12 +1022,12 @@ public class OdomAuto extends LinearOpMode {
 
             if (flowerVisited[i]) continue;
 
-            if (!OdomConfig.flowerEnabled(i)) continue;
+            if (!Odometry.OdomConfig.flowerEnabled(i)) continue;
 
             double[] position =
-                    OdomLib.Field.flowerPos(
+                    Odometry.OdomLib.Field.flowerPos(
                             i,
-                            OdomConfig.FLOWER_ALONG_IN
+                            Odometry.OdomConfig.FLOWER_ALONG_IN
                     );
 
             double distance = Math.hypot(
@@ -1057,7 +1059,7 @@ public class OdomAuto extends LinearOpMode {
 
         activeShootCluster = cluster;
 
-        OdomLib.Pose shot = OdomLib.Targets.shoot(cluster);
+        Odometry.OdomLib.Pose shot = Odometry.OdomLib.Targets.shoot(cluster);
 
         follower.start(
                 tracker.pose(),
@@ -1234,11 +1236,11 @@ public class OdomAuto extends LinearOpMode {
             yaw = follower.cmdYaw;
         }
 
-        double[] powers = OdomLib.mix(
+        double[] powers = Odometry.OdomLib.mix(
                 ax,
                 lat,
                 yaw,
-                OdomConfig.NORMALIZE_DRIVE_POWERS
+                Odometry.OdomConfig.NORMALIZE_DRIVE_POWERS
         );
 
         FL.setPower(powers[0]);
@@ -1389,7 +1391,7 @@ public class OdomAuto extends LinearOpMode {
         telemetry.addData(
                 "TARGET HIVE",
                 targetCluster >= 0
-                        ? OdomLib.Field.CLUSTER_NAMES[targetCluster]
+                        ? Odometry.OdomLib.Field.CLUSTER_NAMES[targetCluster]
                         : "NOT SELECTED"
         );
 

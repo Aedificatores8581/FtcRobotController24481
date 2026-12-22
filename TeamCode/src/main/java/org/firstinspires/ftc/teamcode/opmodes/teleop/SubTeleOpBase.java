@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import com.acmerobotics.dashboard.FtcDashboard;
@@ -234,6 +233,7 @@ public abstract class SubTeleOpBase extends LinearOpMode {
         );
 
         initRobot();
+        afterInit();
 
         telemetry.addLine("Limelight Aim " + allianceName() + " Ready");
         telemetry.update();
@@ -430,7 +430,7 @@ public abstract class SubTeleOpBase extends LinearOpMode {
         if (gamepad2.a) {
             flower.setPower(flowerToggle);
         } else if (gamepad2.b) {
-             flower.setPower(-flowerToggle);
+            flower.setPower(-flowerToggle);
         } else {
             flower.setPower(0);
         }
@@ -640,6 +640,22 @@ public abstract class SubTeleOpBase extends LinearOpMode {
         // -------------------------
 
         autoAim();
+
+        // Drive assist hook. Returns null in the normal TeleOps, so they behave as before.
+        double[] assisted = modifyDrive(
+                -gamepad1.left_stick_y,
+                gamepad1.left_stick_x,
+                turnspeed * gamepad1.right_stick_x,
+                targetFound && gamepad1.right_trigger >= 0.5,
+                -autoYaw
+        );
+
+        if (assisted != null) {
+            frontLeftPower = assisted[0];
+            frontRightPower = assisted[1];
+            backLeftPower = assisted[2];
+            backRightPower = assisted[3];
+        }
 
 
         // -------------------------
@@ -905,8 +921,28 @@ public abstract class SubTeleOpBase extends LinearOpMode {
         telemetry.addData("Ballcount", ballCount);
         telemetry.addData("Current flower", flower.getCurrent(CurrentUnit.MILLIAMPS));
 
+        addExtraTelemetry();
         telemetry.update();
     }
+
+    // =========================================================
+    // HOOKS  (overridden by SubDriveAssist)
+    // =========================================================
+
+    /** Runs once during init, after the hardware is set up. */
+    protected void afterInit() { }
+
+    /**
+     * Change the drive output. Sticks: axial forward +, lateral right +, yaw clockwise +.
+     * Return {FL, FR, BL, BR}, or null to keep the powers already calculated.
+     */
+    protected double[] modifyDrive(double stickAxial, double stickLateral, double stickYaw,
+                                   boolean aiming, double aimYawPower) {
+        return null;
+    }
+
+    protected void addExtraTelemetry() { }
+
     private double LINEARFUNCTION(double m, double x, double b) {
         return m * x + b;
     }

@@ -20,6 +20,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.R;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.subsystems.Odometry;
 
 import java.util.Locale;
 
@@ -213,13 +214,13 @@ public class DriveAssistTeleOp extends LinearOpMode {
     // ODOMETRY / DRIVE ASSIST
     // =========================================================
 
-    private OdomLib.Tracker tracker;
+    private Odometry.OdomLib.Tracker tracker;
 
-    private final OdomLib.Assist assist = new OdomLib.Assist();
+    private final Odometry.OdomLib.Assist assist = new Odometry.OdomLib.Assist();
 
-    private OdomLib.LimelightTilt tilt;
+    private Odometry.OdomLib.LimelightTilt tilt;
 
-    private final OdomLib.LLData ll = new OdomLib.LLData();
+    private final Odometry.OdomLib.LLData ll = new Odometry.OdomLib.LLData();
 
     // =========================================================
     // STATE
@@ -288,9 +289,9 @@ public class DriveAssistTeleOp extends LinearOpMode {
     // BUTTONS
     // =========================================================
 
-    private final OdomLib.Btn bX1 = new OdomLib.Btn();
-    private final OdomLib.Btn bRB1 = new OdomLib.Btn();
-    private final OdomLib.Btn bDL1 = new OdomLib.Btn();
+    private final Odometry.OdomLib.Btn bX1 = new Odometry.OdomLib.Btn();
+    private final Odometry.OdomLib.Btn bRB1 = new Odometry.OdomLib.Btn();
+    private final Odometry.OdomLib.Btn bDL1 = new Odometry.OdomLib.Btn();
 
     // =========================================================
     // MAIN
@@ -369,7 +370,7 @@ public class DriveAssistTeleOp extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            dt = OdomLib.clamp(
+            dt = Odometry.OdomLib.clamp(
                     loopTimer.seconds(),
                     0.001,
                     0.1
@@ -504,7 +505,7 @@ public class DriveAssistTeleOp extends LinearOpMode {
         );
 
         // Initialize Pinpoint and drive assist.
-        tracker = new OdomLib.Tracker(pinpoint);
+        tracker = new Odometry.OdomLib.Tracker(pinpoint);
 
         tracker.configure();
 
@@ -520,7 +521,7 @@ public class DriveAssistTeleOp extends LinearOpMode {
         tracker.refText = "";
 
         // Limelight tilt.
-        tilt = new OdomLib.LimelightTilt(limelightServo);
+        tilt = new Odometry.OdomLib.LimelightTilt(limelightServo);
 
         limelightServo.setPosition(0.15);
 
@@ -601,7 +602,7 @@ public class DriveAssistTeleOp extends LinearOpMode {
         aimAxial = 0;
         llTy = 0;
 
-        OdomLib.readLL(
+        Odometry.OdomLib.readLL(
                 limelight,
                 ll,
                 maxStalenessMs
@@ -710,7 +711,7 @@ public class DriveAssistTeleOp extends LinearOpMode {
                 -yawError * yawGain
                         - angularVelocity * rotationVelocityGain;
 
-        autoYaw = OdomLib.clamp(
+        autoYaw = Odometry.OdomLib.clamp(
                 autoYaw,
                 -maxAutoYaw,
                 maxAutoYaw
@@ -738,7 +739,7 @@ public class DriveAssistTeleOp extends LinearOpMode {
 
         autoAxial += Math.signum(axialError) * AXIAL_F;
 
-        autoAxial = OdomLib.clamp(
+        autoAxial = Odometry.OdomLib.clamp(
                 autoAxial,
                 -MAX_AUTO_AXIAL,
                 MAX_AUTO_AXIAL
@@ -845,11 +846,11 @@ public class DriveAssistTeleOp extends LinearOpMode {
             );
         }
 
-        double[] p = OdomLib.mix(
+        double[] p = Odometry.OdomLib.mix(
                 assist.out[0],
                 assist.out[1],
                 assist.out[2],
-                OdomConfig.NORMALIZE_DRIVE_POWERS
+                Odometry.OdomConfig.NORMALIZE_DRIVE_POWERS
         );
 
         // Optional drive smoothing.
