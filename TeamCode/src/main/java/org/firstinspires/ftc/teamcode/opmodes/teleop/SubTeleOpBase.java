@@ -90,8 +90,8 @@ public abstract class SubTeleOpBase extends LinearOpMode {
     }
     //This function allows FTC Dashboard to order the telemetry correctly
 
-    public static double B = 1430;
-    public static double M = 7.2;
+    public static double B = 1150;
+    public static double M = 12;
     public static double vel = 1880;
     public static double LAUNCH_INTAKE_SPEED = 0.7;
     public static double LAUNCH_VELOCITY_TOLERANCE = 41;
