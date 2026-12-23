@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.opmodes.tests.pedroautos;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.pedropathing.algorithm.Foresight;
+import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -9,6 +11,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Twist;
 import com.pedropathing.paths.Path;
 import com.pedropathing.utils.Angle;
 import com.qualcomm.hardware.lynx.LynxModule;
@@ -29,7 +32,9 @@ import java.util.List;
 import java.util.Locale;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
@@ -46,6 +51,15 @@ public class redaudienceraydenstest extends LinearOpMode {
     private static final double STUCK_DISTANCE_IN = 1.0;
     private static final double STUCK_TIME_SEC = 3.0;
 
+    // Slow speed limit on Path 2 so balls along the wall don't scatter when intaking.
+    private static final double PATH_2_MAX_SPEED = 0.49;
+    private static final double PATH_rest_MAX_SPEED = 0.80;
+    private static final double SHOT_2_SCAN_SECONDS = 1.0;
+    private static final double FACE_HEADING_FAST_TIMEOUT_MS = 700;
+    private static final double SHOT_2_AUTO_AIM_TIMEOUT_SEC = 1.0;
+    private static final double ALT_AUTO_AIM_TIMEOUT_SEC = 0.8;
+    private static final double AUTO_AIM_NO_TARGET_BAILOUT_SEC = 0.35;
+
     // Anti-drift while shooting: stops Pedro hold() (which uses FLOAT) and pushes opposite
     // any detected drift away from where the robot stopped to shoot.
     private static final double SHOOT_DRIFT_DEADBAND_IN = 0.5;
@@ -61,10 +75,16 @@ public class redaudienceraydenstest extends LinearOpMode {
     private final Pose path1 = poseFactory.of(61.3251, 11.8629, 90.6774);
     private final Pose point2 = poseFactory.of(8.9047, 8.1022, -179.8869);
     private final Pose point2Control1 = poseFactory.of(39.2745, 8.1622, 0);
-    private final Pose point3 = poseFactory.of(61.4582, 6.9177, -1.2911);
+    private final Pose point3 = poseFactory.of(58.4582, 6.9177, -1.2911);
     private final Pose point4 = poseFactory.of(61.3908, 10.8231, 90.9888);
     private final Pose point5 = poseFactory.of(23.9833, 62.9943, 92.3413);
-    private final Pose point6 = poseFactory.of(11.6479, 95.1311, 90.1966);
+    private final Pose point6 = poseFactory.of(13.0, 95.1311, 90.1966);
+
+    // Alternate fallback poses if Shot #2 does not see an AprilTag after 5 seconds:
+    // crosses the field directly from Shot #2 to Red Scoring shooting pose (altPoint3), shoots, then parks at altPoint4.
+    private final Pose altPoint1 = poseFactory.of(61.122, 11.6951, 87.6533);
+    private final Pose altPoint3 = poseFactory.of(61.1785, 129.498, -93.2127);
+    private final Pose altPoint4 = poseFactory.of(15.5826, 95.5986, 36.6299);
 
     // ---- Standalone mini PedroAutoBase state ----
     private Follower follower;
@@ -79,6 +99,9 @@ public class redaudienceraydenstest extends LinearOpMode {
     private String stuckStepsLog = "none";
     private boolean flowerDown = false;
     private boolean isShooting = false;
+    private boolean isAiming = false;
+    private boolean secondShotTagSeen = false;
+    private String secondShotScanStatus = "Pending";
 
     private final ElapsedTime matchTimer = new ElapsedTime();
     private List<LynxModule> hubs;
@@ -86,27 +109,45 @@ public class redaudienceraydenstest extends LinearOpMode {
     // ---- Autonomous routine ----
     public Command autoRoutine() {
         return sequential(
-                // Shot #1: scan for hive tip + spin up flywheel, fire preloaded balls, keep flywheel spinning
+                // Shot #1: scan for hive tip + spin up flywheel, auto-aim, fire preloaded balls
                 scanAndShootCommand(MIN_TAG_ID, MAX_TAG_ID, LauncherConfig.SCAN_TIME, true),
 
                 // Turn intake on for Path 1 through Path 4
                 intakeOnCommand(),
-                followStep(1, "Path 1 (Intake On)", path1()),
-                followStep(2, "Path 2", path2()),
-                followStep(3, "Path 3", path3()),
-                followStep(4, "Path 4", path4()),
+                followStep(1, "Path 1 (Intake On)", path1(),PATH_rest_MAX_SPEED),
+                followStep(2, "Path 2 (Slow Intake)", path2(), PATH_2_MAX_SPEED),
+                followStep(3, "Path 3", path3(),PATH_rest_MAX_SPEED),
+                followStep(4, "Path 4", path4(),PATH_rest_MAX_SPEED),
 
-                // Align heading and fire Shot #2 immediately (no scan/spinup wait since flywheel stayed on)
+                // Align heading and scan up to 5 seconds for Red Audience AprilTags before Shot #2.
                 faceHeadingCommand(start.heading()),
-                shootImmediatelyCommand(false),
-
-                // Turn intake off for Path 5 and drive to final park (never stuck-skip the final park path)
-                intakeOffCommand(),
-                followStep(5, "Path 5 (Intake Off)", path5()),
-                followParkStep(6, "Path 6 (Park)", path6()),
-
-                // Hold the final resting pose until autonomous ends (drives back if bumped)
-                holdFinalPositionCommand()
+                scanForSecondShotCommand(MIN_TAG_ID, MAX_TAG_ID, SHOT_2_SCAN_SECONDS),
+                conditional(
+                        () -> secondShotTagSeen,
+                        // Tag seen: auto-aim, fire Shot #2 at Audience, then follow Path 5 & 6 to park.
+                        sequential(
+                                autoAimCommand(SHOT_2_AUTO_AIM_TIMEOUT_SEC),
+                                shootImmediatelyCommand(false),
+                                intakeOffCommand(),
+                                followStep(5, "Path 5 (Intake Off)", path5()),
+                                followParkStep(6, "Path 6 (Park)", path6()),
+                                holdFinalPositionCommand()
+                        ),
+                        // No tag seen after 5s: cross field straight to Red Scoring pose, shoot full SHOOT_TIME, then park at altPoint4.
+                        lazy(() -> {
+                            Pose fromPose = (follower != null && follower.pose() != null)
+                                    ? follower.pose()
+                                    : altPoint1;
+                            return sequential(
+                                    intakeOffCommand(),
+                                    followStep(5, "Alt Path (Cross to Scoring)", altPathToScoring(fromPose)),
+                                    autoAimCommand(ALT_AUTO_AIM_TIMEOUT_SEC),
+                                    shootImmediatelyCommand(false),
+                                    followParkStep(6, "Alt Path (Park)", altPath4()),
+                                    holdFinalPositionCommand()
+                            );
+                        })
+                )
         );
     }
 
@@ -133,6 +174,7 @@ public class redaudienceraydenstest extends LinearOpMode {
 
         vision = new Vision(hardwareMap, telemetry);
         vision.init();
+        vision.enablePythonAutoAim(Vision.ALLIANCE_RED);
 
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
@@ -161,6 +203,8 @@ public class redaudienceraydenstest extends LinearOpMode {
                 setFlowerDown(false);
                 stepCounter = 0;
                 stepName = "Running";
+                secondShotTagSeen = false;
+                secondShotScanStatus = "Pending";
 
                 Command routine = autoRoutine();
                 if (RobotConstants.AUTO_START_DELAY_SECONDS > 0) {
@@ -176,8 +220,10 @@ public class redaudienceraydenstest extends LinearOpMode {
                     updateSubsystems();
                     Scheduler.execute();
 
+                    double timeLeft = Math.max(0.0, RobotConstants.AUTO_PERIOD_SECONDS - matchTimer.seconds());
                     telemetry.addData("Step", "%d: %s", stepCounter, stepName);
-                    telemetry.addData("Match time", "%.1f s", matchTimer.seconds());
+                    telemetry.addData("Match time", "%.1f s (%.1f s left)", matchTimer.seconds(), timeLeft);
+                    telemetry.addData("Shot 2 scan", secondShotScanStatus);
                     telemetry.addData("Flower", flowerDown ? "DOWN" : "UP");
                     telemetry.addData("Stuck skips", "%d (%s)", stuckSkips, stuckStepsLog);
 
@@ -223,6 +269,15 @@ public class redaudienceraydenstest extends LinearOpMode {
         return Paths.line(point5, point6).linear(point5, point6);
     }
 
+    // ---- Alternate fallback paths (when Shot #2 scan finds no tag) ----
+    public Path altPathToScoring(Pose fromPose) {
+        return Paths.line(fromPose, altPoint3).reverseTangent();
+    }
+
+    public Path altPath4() {
+        return Paths.line(altPoint3, altPoint4).reverseTangent();
+    }
+
     // ---- Standalone mini PedroAutoBase helpers ----
     private void updateSubsystems() {
         if (hubs != null) {
@@ -236,7 +291,28 @@ public class redaudienceraydenstest extends LinearOpMode {
         if (follower != null) follower.update();
         if (launcher != null) launcher.update();
         if (intake != null) intake.update();
-        if (vision != null) vision.update();
+        if (vision != null) {
+            vision.update();
+            Pose pose = follower != null ? follower.pose() : null;
+            Twist twist = follower != null ? follower.twist() : null;
+            double headingDeg = pose != null ? Math.toDegrees(pose.heading()) : 0.0;
+            double vx = twist != null ? twist.vx : 0.0;
+            double vy = twist != null ? twist.vy : 0.0;
+            double omega = twist != null ? twist.omega : 0.0;
+            double launcherVel = launcher != null ? launcher.getVelocity() : 0.0;
+            vision.updatePythonAim(omega, launcherVel, LauncherConfig.TARGET_VELOCITY, LauncherConfig.VELOCITY_TOLERANCE);
+            vision.updatePythonInputs(
+                    headingDeg,
+                    launcherVel,
+                    LauncherConfig.TARGET_VELOCITY,
+                    omega,
+                    vx,
+                    vy,
+                    isAiming,
+                    vision.isAutoAimLocked(),
+                    isShooting ? 4 : 0
+            );
+        }
     }
 
     private void setFlowerDown(boolean down) {
@@ -271,12 +347,16 @@ public class redaudienceraydenstest extends LinearOpMode {
     }
 
     private Command followStep(int step, String label, Path path) {
+        return followStep(step, label, path, ForesightConfig.Constraint.NONE);
+    }
+
+    private Command followStep(int step, String label, Path path, double maxPathSpeed) {
         return sequential(
                 instant(() -> {
                     stepCounter = step;
                     stepName = label;
                 }),
-                followOrSkipIfStuck(path)
+                followOrSkipIfStuck(path, maxPathSpeed)
         );
     }
 
@@ -390,11 +470,18 @@ public class redaudienceraydenstest extends LinearOpMode {
     }
 
     // Like PedroCommands.follow, but ends early if the robot doesn't move STUCK_DISTANCE_IN in STUCK_TIME_SEC.
-    private Command followOrSkipIfStuck(Path path) {
+    private Command followOrSkipIfStuck(Path path, double maxPathSpeed) {
         ElapsedTime stuckTimer = new ElapsedTime();
         Pose[] lastProgressPose = {null};
+        Double[] prevMaxPathSpeed = {null};
         return new CommandBuilder()
                 .setStart(() -> {
+                    if (maxPathSpeed != ForesightConfig.Constraint.NONE
+                            && follower.algorithm() instanceof Foresight) {
+                        ForesightConfig cfg = ((Foresight) follower.algorithm()).config;
+                        prevMaxPathSpeed[0] = cfg.maxPathSpeed.get();
+                        cfg.maxPathSpeed.set(maxPathSpeed);
+                    }
                     follower.follow(path);
                     lastProgressPose[0] = follower.pose();
                     stuckTimer.reset();
@@ -423,6 +510,14 @@ public class redaudienceraydenstest extends LinearOpMode {
                         return true;
                     }
                     return false;
+                })
+                .setEnd(interrupted -> {
+                    if (prevMaxPathSpeed[0] != null
+                            && follower != null
+                            && follower.algorithm() instanceof Foresight) {
+                        ((Foresight) follower.algorithm()).config.maxPathSpeed.set(prevMaxPathSpeed[0]);
+                        prevMaxPathSpeed[0] = null;
+                    }
                 });
     }
 
@@ -437,32 +532,101 @@ public class redaudienceraydenstest extends LinearOpMode {
 
     private Command faceHeadingCommand(double targetHeadingRad) {
         ElapsedTime timer = new ElapsedTime();
+        boolean[] alreadyAligned = {false};
         return new CommandBuilder()
                 .setStart(() -> {
                     stepName = String.format(Locale.US, "Face %.0f deg", Math.toDegrees(targetHeadingRad));
                     Pose current = follower.pose();
-                    follower.hold(new Pose(current.x(), current.y(), targetHeadingRad));
+                    double headingErrorRad = Math.abs(Angle.error(current.heading(), targetHeadingRad));
+                    alreadyAligned[0] = headingErrorRad < Math.toRadians(LauncherConfig.PEDRO_HEADING_TOLERANCE_DEG);
+                    if (!alreadyAligned[0]) {
+                        follower.hold(new Pose(current.x(), current.y(), targetHeadingRad));
+                    }
                     timer.reset();
                 })
                 .setDone(() -> {
+                    if (alreadyAligned[0]) return true;
                     double headingErrorRad = Math.abs(Angle.error(follower.pose().heading(), targetHeadingRad));
                     return headingErrorRad < Math.toRadians(LauncherConfig.PEDRO_HEADING_TOLERANCE_DEG)
-                            || timer.milliseconds() >= LauncherConfig.PEDRO_HEADING_TIMEOUT_MS;
+                            || timer.milliseconds() >= FACE_HEADING_FAST_TIMEOUT_MS;
                 })
                 .setEnd(endCondition -> {
                     if (follower != null) follower.stop();
                 });
     }
 
+    private Command autoAimCommand(double timeoutSec) {
+        ElapsedTime aimTimer = new ElapsedTime();
+        ElapsedTime noTargetTimer = new ElapsedTime();
+        ElapsedTime wallStallTimer = new ElapsedTime();
+        Pose[] lastPose = {null};
+        boolean[] wallStalled = {false};
+
+        return new CommandBuilder()
+                .setStart(() -> {
+                    stepName = "Auto Aim";
+                    isAiming = true;
+                    if (vision != null) vision.resetPythonAimPid();
+                    aimTimer.reset();
+                    noTargetTimer.reset();
+                    wallStallTimer.reset();
+                    lastPose[0] = follower != null ? follower.pose() : null;
+                    wallStalled[0] = false;
+                })
+                .setExecute(() -> {
+                    if (follower == null || vision == null) return;
+                    if (vision.hasPythonTarget()) {
+                        noTargetTimer.reset();
+                        if (vision.isAutoAimLocked()) {
+                            follower.stop();
+                        } else {
+                            double fwd = wallStalled[0] ? 0.0 : vision.getAutoAimForward();
+                            follower.manual(fwd, 0.0, vision.getAutoAimTurn());
+                        }
+                    } else {
+                        follower.stop();
+                    }
+                })
+                .setDone(() -> {
+                    if (vision == null) return true;
+                    if (vision.isAutoAimLocked()) return true;
+                    if (aimTimer.seconds() >= timeoutSec) return true;
+                    if (!vision.hasPythonTarget()) {
+                        return noTargetTimer.seconds() >= AUTO_AIM_NO_TARGET_BAILOUT_SEC;
+                    }
+                    Pose now = follower != null ? follower.pose() : null;
+                    Pose ref = lastPose[0];
+                    if (now != null && ref != null) {
+                        double moved = Math.hypot(now.x() - ref.x(), now.y() - ref.y());
+                        if (moved >= 0.35 || Math.abs(vision.getAutoAimForward()) < 0.05) {
+                            lastPose[0] = now;
+                            wallStallTimer.reset();
+                        } else if (wallStallTimer.seconds() >= 0.8) {
+                            wallStalled[0] = true;
+                            return vision.isPythonYawAligned();
+                        }
+                    }
+                    return false;
+                })
+                .setEnd(interrupted -> {
+                    if (follower != null) follower.stop();
+                });
+    }
+
     private Command scanAndShootCommand(int minTagId, int maxTagId, double scanSeconds, boolean keepFlywheelSpinning) {
         ElapsedTime scanTimer = new ElapsedTime();
+        ElapsedTime spinupWallTimer = new ElapsedTime();
         ElapsedTime shootTimer = new ElapsedTime();
         Pose[] shootAnchor = {null};
+        Pose[] lastAimPose = {null};
+        boolean[] wallStalled = {false};
 
         Command scan = new CommandBuilder()
                 .setStart(() -> {
                     stepName = "Scan + spinup";
                     isShooting = true;
+                    isAiming = true;
+                    if (vision != null) vision.resetPythonAimPid();
                     if (follower != null) {
                         follower.stop();
                         shootAnchor[0] = follower.pose();
@@ -481,15 +645,46 @@ public class redaudienceraydenstest extends LinearOpMode {
 
         Command finishSpinup = new CommandBuilder()
                 .setStart(() -> {
-                    stepName = "Flywheel spinup";
+                    stepName = "Spinup + Auto Aim";
                     if (launcher != null) launcher.spinUp();
+                    spinupWallTimer.reset();
+                    lastAimPose[0] = follower != null ? follower.pose() : null;
+                    wallStalled[0] = false;
                 })
-                .setExecute(() -> counterShootingDrift(shootAnchor[0]))
+                .setExecute(() -> {
+                    if (vision != null && vision.hasPythonTarget() && !vision.isAutoAimLocked()) {
+                        Pose now = follower != null ? follower.pose() : null;
+                        Pose ref = lastAimPose[0];
+                        if (now != null && ref != null) {
+                            double moved = Math.hypot(now.x() - ref.x(), now.y() - ref.y());
+                            if (moved >= 0.35 || Math.abs(vision.getAutoAimForward()) < 0.05) {
+                                lastAimPose[0] = now;
+                                spinupWallTimer.reset();
+                            } else if (spinupWallTimer.seconds() >= 0.8) {
+                                wallStalled[0] = true;
+                            }
+                        }
+                        double fwd = wallStalled[0] ? 0.0 : vision.getAutoAimForward();
+                        double turn = vision.getAutoAimTurn();
+                        if (fwd == 0.0 && turn == 0.0) {
+                            counterShootingDrift(shootAnchor[0]);
+                        } else if (follower != null) {
+                            follower.manual(fwd, 0.0, turn);
+                            shootAnchor[0] = now;
+                        }
+                    } else {
+                        counterShootingDrift(shootAnchor[0]);
+                    }
+                })
                 .setDone(() -> launcher == null || launcher.spinSeconds() >= LauncherConfig.SPINUP_SECONDS);
 
         Command feedBalls = new CommandBuilder()
                 .setStart(() -> {
                     stepName = "Shooting";
+                    if (follower != null) {
+                        follower.stop();
+                        shootAnchor[0] = follower.pose();
+                    }
                     if (launcher != null) launcher.feed();
                     if (intake != null) intake.on();
                     shootTimer.reset();
@@ -504,9 +699,49 @@ public class redaudienceraydenstest extends LinearOpMode {
                     }
                     if (intake != null) intake.off();
                     isShooting = false;
+                    isAiming = false;
                 });
 
         return sequential(scan, finishSpinup, feedBalls);
+    }
+
+    // Scans up to scanSeconds for an AprilTag in [minTagId, maxTagId] before Shot #2.
+    // Sets secondShotTagSeen = true if spotted, or false if nothing is seen before timeout.
+    private Command scanForSecondShotCommand(int minTagId, int maxTagId, double scanSeconds) {
+        ElapsedTime scanTimer = new ElapsedTime();
+        Pose[] scanAnchor = {null};
+
+        return new CommandBuilder()
+                .setStart(() -> {
+                    stepName = "Shot #2 Scan (5s)";
+                    secondShotTagSeen = false;
+                    secondShotScanStatus = "Scanning";
+                    isAiming = true;
+                    if (vision != null) vision.resetPythonAimPid();
+                    if (follower != null) {
+                        follower.stop();
+                        scanAnchor[0] = follower.pose();
+                    }
+                    setFlowerDown(false);
+                    if (intake != null) intake.off();
+                    if (launcher != null) {
+                        launcher.retractFeeder();
+                        launcher.spinUp();
+                    }
+                    scanTimer.reset();
+                })
+                .setExecute(() -> {
+                    counterShootingDrift(scanAnchor[0]);
+                    if (vision != null && vision.isHiveTipped(minTagId, maxTagId)) {
+                        secondShotTagSeen = true;
+                    }
+                })
+                .setDone(() -> secondShotTagSeen || scanTimer.seconds() >= scanSeconds)
+                .setEnd(interrupted -> {
+                    if (follower != null) follower.stop();
+                    secondShotScanStatus = secondShotTagSeen ? "TAG SEEN" : "NONE -> Alt Path";
+                    isAiming = false;
+                });
     }
 
     // Immediate shot without waiting on scan or spinup (flywheel is already spinning from Shot #1).
@@ -518,6 +753,7 @@ public class redaudienceraydenstest extends LinearOpMode {
                 .setStart(() -> {
                     stepName = "Shooting (hot flywheel)";
                     isShooting = true;
+                    isAiming = true;
                     if (follower != null) {
                         follower.stop();
                         shootAnchor[0] = follower.pose();
@@ -540,6 +776,7 @@ public class redaudienceraydenstest extends LinearOpMode {
                     }
                     if (intake != null) intake.off();
                     isShooting = false;
+                    isAiming = false;
                 });
     }
 

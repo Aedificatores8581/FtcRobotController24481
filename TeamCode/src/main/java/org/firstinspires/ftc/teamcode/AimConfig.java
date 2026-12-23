@@ -31,4 +31,24 @@ public class AimConfig {
 
     // "Aimed" when both drive powers are below this: the TeleOp starts intake + feed
     public static double AIMED_POWER = 0.05;
+
+    // ---- MainTeleOpBase Python SnapScript auto-aim (pipeline 3) ----
+    public static int PYTHON_PIPELINE = 3;
+    public static double PYTHON_SERVO_POS = 0.15;
+
+    public static double PYTHON_AXIAL_TARGET_INCHES = 63.5;
+    public static double PYTHON_AXIAL_P = 0.06;
+    public static double PYTHON_AXIAL_I = 0.0;
+    public static double PYTHON_AXIAL_D = 0.0;
+    public static double PYTHON_AXIAL_F = 0.0;
+    public static double PYTHON_MAX_AUTO_AXIAL = 0.30;
+    public static double PYTHON_AXIAL_ERROR_TOL = 2.0;
+
+    public static double PYTHON_YAW_GAIN = 0.03;
+    public static double PYTHON_ROTATION_VEL_GAIN = 0.08;
+    public static double PYTHON_MAX_AUTO_YAW = 0.30;
+    public static double PYTHON_YAW_ERROR_TOL = 2.0;
+
+    public static int PYTHON_CORRECT_READINGS_BEFORE_SHOOT = 1;
+    public static double PYTHON_AUTO_AIM_TIMEOUT_SEC = 2.0;
 }

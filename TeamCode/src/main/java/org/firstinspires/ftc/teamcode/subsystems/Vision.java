@@ -44,6 +44,34 @@ public class Vision implements Subsystem {
     private int selectedCluster = -1;
     private double aimTx, aimTy;    // smoothed
 
+    // Python SnapScript auto-aim (MainTeleOpBase pipeline 3)
+    public static final int ALLIANCE_RED = 1;
+    public static final int ALLIANCE_BLUE = 2;
+    private static final String[] PYTHON_CLUSTER_NAMES =
+            {"Red scoring", "Red audience", "Blue scoring", "Blue audience"};
+
+    private boolean pythonAutoAimEnabled = false;
+    private int pythonAlliance = ALLIANCE_RED;
+    private boolean pythonTargetFound = false;
+    private int pythonCluster = -1;
+    private double pythonTx = 0;
+    private double pythonTy = 0;
+    private double pythonRangeInches = 0;
+
+    private double pythonYawError = 0;
+    private double pythonAxialError = 0;
+    private double pythonAutoForward = 0;
+    private double pythonAutoTurn = 0;
+    private boolean pythonYawAligned = false;
+    private boolean pythonAxialAligned = false;
+    private boolean pythonAimLocked = false;
+    private boolean pythonLauncherReady = false;
+    private boolean pythonAutoLaunch = false;
+    private int pythonGoodReadings = 0;
+    private double pythonAxialIntegral = 0;
+    private double pythonPreviousAxialError = 0;
+    private long pythonPreviousAxialTimeNs = 0;
+
     public Vision(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
@@ -64,18 +92,29 @@ public class Vision implements Subsystem {
     @Override
     public void update() {
         result = limelight.getLatestResult();
-        updateAim();
+        if (pythonAutoAimEnabled) {
+            servo.setPosition(AimConfig.PYTHON_SERVO_POS);
+            updatePythonDetection();
+        } else {
+            updateAim();
+        }
 
         // getStatus() is a blocking network call (up to 200 ms), so it is not used here.
         telemetry.addData("Limelight", "connected %b  running %b  age %d ms",
                 limelight.isConnected(), limelight.isRunning(),
                 result != null ? result.getStaleness() : -1);
-        telemetry.addData("Tags seen", visibleTagIds());
-        if (hasTarget()) {
-            telemetry.addData("Limelight tx/ty", "%.2f / %.2f", getTx(), getTy());
-        }
-        if (hasAimTarget()) {
-            telemetry.addData("Aim", "%s  tx %.2f  ty %.2f", getAimClusterName(), aimTx, aimTy);
+        if (pythonAutoAimEnabled) {
+            telemetry.addData("LL AutoAim", "%s  tx %.2f  range %.1f / %.1f in  locked %b",
+                    getPythonClusterName(), pythonTx, pythonRangeInches,
+                    AimConfig.PYTHON_AXIAL_TARGET_INCHES, pythonAimLocked);
+        } else {
+            telemetry.addData("Tags seen", visibleTagIds());
+            if (hasTarget()) {
+                telemetry.addData("Limelight tx/ty", "%.2f / %.2f", getTx(), getTy());
+            }
+            if (hasAimTarget()) {
+                telemetry.addData("Aim", "%s  tx %.2f  ty %.2f", getAimClusterName(), aimTx, aimTy);
+            }
         }
     }
 
@@ -223,11 +262,222 @@ public class Vision implements Subsystem {
     }
 
     /**
+     * Enables MainTeleOpBase-style Python SnapScript auto-aim (pipeline 3, servo 0.15).
+     * Call after init() in opmodes that use Python auto-aim and Limelight HUD inputs.
+     */
+    public void enablePythonAutoAim(int alliance) {
+        pythonAutoAimEnabled = true;
+        pythonAlliance = alliance;
+        limelight.pipelineSwitch(AimConfig.PYTHON_PIPELINE);
+        servo.setPosition(AimConfig.PYTHON_SERVO_POS);
+        resetPythonAimPid();
+    }
+
+    public void resetPythonAimPid() {
+        pythonAxialIntegral = 0;
+        pythonPreviousAxialError = 0;
+        pythonPreviousAxialTimeNs = 0;
+        pythonGoodReadings = 0;
+        pythonAimLocked = false;
+        pythonAutoLaunch = false;
+    }
+
+    /** Sends the same 9 HUD/telemetry inputs to Limelight Python as MainTeleOpBase.updateLimelightHUD(). */
+    public void updatePythonInputs(double headingDeg,
+                                   double launcherVel,
+                                   double targetLauncherVel,
+                                   double angularVelRadPerSec,
+                                   double fwdVelInPerSec,
+                                   double leftVelInPerSec,
+                                   boolean autoAimActive,
+                                   boolean aimLocked,
+                                   int ballCount) {
+        if (limelight == null) return;
+        int flags = 4;
+        if (autoAimActive) flags |= 1;
+        if (aimLocked) flags |= 2;
+
+        limelight.updatePythonInputs(new double[]{
+                headingDeg,                              // [0] Heading deg
+                launcherVel,                             // [1] Launcher velocity
+                targetLauncherVel,                       // [2] Launcher target velocity
+                Math.toDegrees(angularVelRadPerSec),     // [3] Yaw velocity deg/s
+                flags,                                   // [4] Status flags
+                fwdVelInPerSec * 0.0254,                 // [5] Forward velocity m/s
+                leftVelInPerSec * 0.0254,                // [6] Sideways velocity m/s
+                pythonAlliance,                          // [7] Alliance (1 = RED, 2 = BLUE)
+                Math.min(4, Math.max(0, ballCount))      // [8] Ball count
+        });
+    }
+
+    private boolean pythonClusterAllowed(int cluster) {
+        if (pythonAlliance == ALLIANCE_RED) {
+            return cluster == 0 || cluster == 1;
+        }
+        if (pythonAlliance == ALLIANCE_BLUE) {
+            return cluster == 2 || cluster == 3;
+        }
+        return cluster >= 0 && cluster < PYTHON_CLUSTER_NAMES.length;
+    }
+
+    private void updatePythonDetection() {
+        pythonTargetFound = false;
+        pythonCluster = -1;
+        pythonTx = 0;
+        pythonTy = 0;
+        pythonRangeInches = 0;
+
+        if (result == null || result.getStaleness() >= AimConfig.MAX_STALENESS_MS) {
+            return;
+        }
+        double[] py = result.getPythonOutput();
+        if (py == null || py.length < 7 || py[0] < 0.5) {
+            return;
+        }
+
+        int cluster = (int) Math.round(py[3]);
+        if (cluster < 0 || cluster >= PYTHON_CLUSTER_NAMES.length || !pythonClusterAllowed(cluster)) {
+            return;
+        }
+
+        pythonCluster = cluster;
+        pythonTargetFound = true;
+        pythonTx = py[1];
+        pythonTy = py[2];
+        pythonRangeInches = py[5] * 39.37;
+    }
+
+    /**
+     * Port of MainTeleOpBase.autoAim() outputting Pedro Follower.manual() commands:
+     *   autoForward: + = drive forward toward target
+     *   autoTurn:    + = turn counterclockwise (left), matching Pedro Mecanum sign
+     */
+    public void updatePythonAim(double angularVelRadPerSec,
+                                double launcherVel,
+                                double targetLauncherVel,
+                                double velocityTolerance) {
+        pythonYawAligned = false;
+        pythonAxialAligned = false;
+        pythonAimLocked = false;
+        pythonAutoLaunch = false;
+        pythonAutoForward = 0;
+        pythonAutoTurn = 0;
+        pythonYawError = 0;
+        pythonAxialError = 0;
+        pythonLauncherReady = Math.abs(launcherVel - targetLauncherVel) <= velocityTolerance;
+
+        if (!pythonTargetFound) {
+            pythonGoodReadings = 0;
+            pythonPreviousAxialTimeNs = 0;
+            return;
+        }
+
+        pythonYawError = pythonTx;
+        double rawYaw = -pythonYawError * AimConfig.PYTHON_YAW_GAIN
+                - angularVelRadPerSec * AimConfig.PYTHON_ROTATION_VEL_GAIN;
+        double clampedTurn = Math.max(-AimConfig.PYTHON_MAX_AUTO_YAW,
+                Math.min(AimConfig.PYTHON_MAX_AUTO_YAW, rawYaw));
+
+        pythonAxialError = -(AimConfig.PYTHON_AXIAL_TARGET_INCHES - pythonRangeInches);
+        long nowNs = System.nanoTime();
+        double dt = pythonPreviousAxialTimeNs == 0 ? 0.0 : (nowNs - pythonPreviousAxialTimeNs) / 1e9;
+        if (dt > 0.0 && dt < 0.1) {
+            pythonAxialIntegral += pythonAxialError * dt;
+        }
+        double derivative = dt > 0.0 ? (pythonAxialError - pythonPreviousAxialError) / dt : 0.0;
+        double rawAxial = AimConfig.PYTHON_AXIAL_P * pythonAxialError
+                + AimConfig.PYTHON_AXIAL_I * pythonAxialIntegral
+                + AimConfig.PYTHON_AXIAL_D * derivative
+                + AimConfig.PYTHON_AXIAL_F;
+        double clampedAxial = Math.max(-AimConfig.PYTHON_MAX_AUTO_AXIAL,
+                Math.min(AimConfig.PYTHON_MAX_AUTO_AXIAL, rawAxial));
+        pythonPreviousAxialError = pythonAxialError;
+        pythonPreviousAxialTimeNs = nowNs;
+
+        pythonYawAligned = Math.abs(pythonYawError) <= AimConfig.PYTHON_YAW_ERROR_TOL;
+        pythonAxialAligned = Math.abs(pythonAxialError) <= AimConfig.PYTHON_AXIAL_ERROR_TOL;
+
+        if (pythonYawAligned && pythonAxialAligned) {
+            pythonAimLocked = true;
+            pythonGoodReadings++;
+            if (pythonLauncherReady && pythonGoodReadings >= AimConfig.PYTHON_CORRECT_READINGS_BEFORE_SHOOT) {
+                pythonAutoLaunch = true;
+            }
+            pythonAutoForward = 0;
+            pythonAutoTurn = 0;
+        } else {
+            pythonGoodReadings = 0;
+            pythonAutoForward = pythonAxialAligned ? 0 : clampedAxial;
+            pythonAutoTurn = pythonYawAligned ? 0 : clampedTurn;
+        }
+    }
+
+    public boolean hasPythonTarget() {
+        return pythonTargetFound;
+    }
+
+    public int getPythonCluster() {
+        return pythonCluster;
+    }
+
+    public String getPythonClusterName() {
+        return pythonTargetFound && pythonCluster >= 0 && pythonCluster < PYTHON_CLUSTER_NAMES.length
+                ? PYTHON_CLUSTER_NAMES[pythonCluster]
+                : "None";
+    }
+
+    public double getPythonTx() {
+        return pythonTx;
+    }
+
+    public double getPythonRangeInches() {
+        return pythonRangeInches;
+    }
+
+    public double getAutoAimForward() {
+        return pythonAutoForward;
+    }
+
+    public double getAutoAimTurn() {
+        return pythonAutoTurn;
+    }
+
+    public boolean isPythonYawAligned() {
+        return pythonYawAligned;
+    }
+
+    public boolean isPythonAxialAligned() {
+        return pythonAxialAligned;
+    }
+
+    public boolean isAutoAimLocked() {
+        return pythonAimLocked;
+    }
+
+    public boolean isAutoAimReadyToLaunch() {
+        return pythonAutoLaunch;
+    }
+
+    private static int pythonClusterFromTagRange(int minId, int maxId) {
+        if (minId >= RobotConstants.TAG_RED_SCORING_MIN && maxId <= RobotConstants.TAG_RED_SCORING_MAX) return 0;
+        if (minId >= RobotConstants.TAG_RED_AUDIENCE_MIN && maxId <= RobotConstants.TAG_RED_AUDIENCE_MAX) return 1;
+        if (minId >= RobotConstants.TAG_BLUE_SCORING_MIN && maxId <= RobotConstants.TAG_BLUE_SCORING_MAX) return 2;
+        if (minId >= RobotConstants.TAG_BLUE_AUDIENCE_MIN && maxId <= RobotConstants.TAG_BLUE_AUDIENCE_MAX) return 3;
+        return -1;
+    }
+
+    /**
      * True if a tag in [minId, maxId] is in view right now.
-     * Use the RobotConstants.TAG_*_SCORING/AUDIENCE_MIN/MAX ranges (red and blue, both mapped).
+     * Supports both pipeline 0 (fiducial results) and pipeline 3 (Python SnapScript cluster).
      */
     public boolean isHiveTipped(int minId, int maxId) {
         tipped = false;
+
+        if (pythonAutoAimEnabled) {
+            int expectedCluster = pythonClusterFromTagRange(minId, maxId);
+            tipped = pythonTargetFound && (expectedCluster == -1 || pythonCluster == expectedCluster);
+            return tipped;
+        }
 
         if (hasTarget() && result.getFiducialResults() != null) {
             for (LLResultTypes.FiducialResult fr : result.getFiducialResults()) {
