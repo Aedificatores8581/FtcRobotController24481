@@ -956,6 +956,8 @@ public abstract class MainTeleOpBase extends LinearOpMode {
         telemetry.addData("Transfer", transfer.getCurrent(CurrentUnit.MILLIAMPS));
         telemetry.addData("Ballcount", ballCount);
         telemetry.addData("Current flower", flower.getCurrent(CurrentUnit.MILLIAMPS));
+        telemetry.addData("LauncherTarget", vel);
+        telemetry.addData("LauncherSpeed",launcher.getVelocity());
 
         telemetry.update();
     }
