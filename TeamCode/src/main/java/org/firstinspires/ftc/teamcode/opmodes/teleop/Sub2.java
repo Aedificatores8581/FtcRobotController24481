@@ -44,6 +44,7 @@ public abstract class Sub2 extends LinearOpMode {
 
     protected static final int ALLIANCE_RED = 1;
     protected static final int ALLIANCE_BLUE = 2;
+    public static double BallSpeedUpVel = 1950;
 
     protected abstract int getAlliance();
 
@@ -365,8 +366,7 @@ public abstract class Sub2 extends LinearOpMode {
             launcherSubsystem.toggleActive();
         }
 
-        launcherSubsystem.setTargetVelocity(vel);
-        launcherSubsystem.update(gamepad2.left_bumper);
+
 
 
         // -------------------------
@@ -381,6 +381,10 @@ public abstract class Sub2 extends LinearOpMode {
         } else {
             feeder.setPosition(0.3);
         }
+
+        launcherSubsystem.isOpen((gamepad1.left_trigger >= 0.3) || (AUTOLAUNCH));
+        launcherSubsystem.setTargetVelocity(vel);
+        launcherSubsystem.update(gamepad2.left_bumper);
 
         if (gamepad1.dpad_down) {
             feeder.setPosition(
@@ -413,7 +417,7 @@ public abstract class Sub2 extends LinearOpMode {
             transfer.setPower(0);
         }
 
-        if (gamepad1.left_bumper || gamepad2.right_trigger >= 0.7) {
+        if (gamepad1.left_bumper || gamepad2.right_trigger >= 0.7 || (ballCount == 4)) {
             intake.setPower(-intakePower);
         }
 
@@ -928,7 +932,7 @@ public abstract class Sub2 extends LinearOpMode {
         telemetry.addData("Transfer", transfer.getCurrent(CurrentUnit.MILLIAMPS));
         telemetry.addData("Ballcount", ballCount);
         telemetry.addData("Current flower", flower.getCurrent(CurrentUnit.MILLIAMPS));
-        telemetry.addData("LauncherTarget", vel);
+        telemetry.addData("LauncherTarget", launcherSubsystem.getTargetVelocity());
         telemetry.addData("LauncherSpeed",currentLauncherVel);
 
         telemetry.update();

@@ -412,7 +412,7 @@ public abstract class SubTeleOpBase extends LinearOpMode {
             intake.setPower(0);
             transfer.setPower(0);
         }
-        if (gamepad1.left_bumper || gamepad2.right_trigger >= 0.7) {
+        if (gamepad1.left_bumper || gamepad2.right_trigger >= 0.7 || (ballCount == 4)) {
             intake.setPower(-intakePower);
         }
         if (gamepad2.a) {

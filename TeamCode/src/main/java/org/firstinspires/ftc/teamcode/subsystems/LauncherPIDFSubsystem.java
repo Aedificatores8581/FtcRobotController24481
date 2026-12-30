@@ -16,10 +16,11 @@ public class LauncherPIDFSubsystem {
 
     public static double kS = 0.35; // Volts to overcome static friction
     public static double kV = 0.00465; // Volts per tick/sec
-    public static double kP = 0.0064; // Proportional recovery gain (Volts per tick/sec error)
+    public static double kP = 0.0256; // Proportional recovery gain (Volts per tick/sec error)
     public static double BANG_BANG_THRESHOLD = 250.0; // Ticks/sec error threshold for 100% spin-up power
     public static double MAX_BRAKE_POWER = 0.25; // Max reverse power to decelerate (0.0 to 0.5)
     public static double DEFAULT_VELOCITY_TOLERANCE = 41.0;
+    public static double LAUNCHING_SPEED_INCREASE = 40;
 
     // =========================================================
     // HARDWARE & STATE
@@ -31,6 +32,8 @@ public class LauncherPIDFSubsystem {
     private boolean active = true;
     private double targetVelocity = 0.0;
     private double lastPower = 0.0;
+
+    private boolean CurrentlyLaunching = false;
 
     public LauncherPIDFSubsystem(HardwareMap hardwareMap, VoltageSensor batteryVoltageSensor) {
         this(hardwareMap, "launcher", batteryVoltageSensor);
@@ -69,6 +72,10 @@ public class LauncherPIDFSubsystem {
 
     public void setTargetVelocity(double targetVelocity) {
         this.targetVelocity = targetVelocity;
+    }
+
+    public void isOpen(boolean feederOpen) {
+        CurrentlyLaunching = feederOpen;
     }
 
     public double getTargetVelocity() {
@@ -132,6 +139,10 @@ public class LauncherPIDFSubsystem {
                 power = (ffVolts + fbVolts) / voltage;
                 power = Range.clip(power, -MAX_BRAKE_POWER, 1.0);
             }
+        }
+
+        if (CurrentlyLaunching) { //if launching, set velocity this much higher
+            power += LAUNCHING_SPEED_INCREASE;
         }
 
         lastPower = power;
