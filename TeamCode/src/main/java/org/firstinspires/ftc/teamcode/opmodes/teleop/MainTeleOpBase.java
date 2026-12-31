@@ -46,6 +46,11 @@ public abstract class MainTeleOpBase extends LinearOpMode {
     protected static final int ALLIANCE_BLUE = 2;
 
     protected abstract int getAlliance();
+    public int FlowerPosition = 0;
+
+    public double flowerpower = 0.5;
+
+    private boolean active = false;
 
     private static final String[] CLUSTERS = {
             "Red Scoring",
@@ -441,13 +446,21 @@ public abstract class MainTeleOpBase extends LinearOpMode {
             intake.setPower(-intakePower);
         }
 
-        if (gamepad2.a) {
-            flower.setPower(flowerToggle);
-        } else if (gamepad2.b) {
-             flower.setPower(-flowerToggle);
-        } else {
-            flower.setPower(0);
+        flower.setPower(flowerpower);
+
+
+        if (gamepad1.aWasPressed()) {
+            active = !active;
         }
+
+        if (active) {
+            FlowerPosition = 185;
+        } else {
+            FlowerPosition = 0;
+        }
+
+        flower.setTargetPosition(FlowerPosition);
+        flower.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
         if (gamepad2.left_bumper) {
             launcher.setPower(-1);

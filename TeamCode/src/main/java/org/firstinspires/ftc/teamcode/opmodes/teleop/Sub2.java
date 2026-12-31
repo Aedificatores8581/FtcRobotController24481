@@ -89,7 +89,7 @@ public abstract class Sub2 extends LinearOpMode {
     public static double LAUNCH_INTAKE_SPEED = 0.7;
     public static double LAUNCH_VELOCITY_TOLERANCE = 41;
     public static double intakePower = -0.8;
-    public static double transferPower = 0.7;
+    public static double transferPower = 1;
     public static double turnspeed = 0.8;
 
     public static int CORRECT_READINGS_BEFORE_SHOOT = 1;
