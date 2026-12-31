@@ -347,7 +347,12 @@ public abstract class MainTeleOpBase extends LinearOpMode {
         FR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+
+        flower = hardwareMap.get(DcMotorEx.class, "flower");
         flower.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        flower.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        flower.setTargetPosition(0);
+        flower.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
         // -------------------------
         // Pinpoint configuration

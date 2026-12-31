@@ -46,6 +46,13 @@ public abstract class Sub2 extends LinearOpMode {
     protected static final int ALLIANCE_BLUE = 2;
     public static double BallSpeedUpVel = 1950;
 
+    public int FlowerPosition = 0;
+
+    public double flowerpower = 0.5;
+
+    private boolean active = false;
+
+
     protected abstract int getAlliance();
 
     private static final String[] CLUSTERS = {
@@ -89,7 +96,7 @@ public abstract class Sub2 extends LinearOpMode {
     public static double LAUNCH_INTAKE_SPEED = 0.7;
     public static double LAUNCH_VELOCITY_TOLERANCE = 41;
     public static double intakePower = -0.8;
-    public static double transferPower = 1;
+    public static double transferPower = 0.7;
     public static double turnspeed = 0.8;
 
     public static int CORRECT_READINGS_BEFORE_SHOOT = 1;
@@ -325,7 +332,12 @@ public abstract class Sub2 extends LinearOpMode {
         FR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+
+        flower = hardwareMap.get(DcMotorEx.class, "flower");
         flower.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        flower.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        flower.setTargetPosition(0);
+        flower.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
         // -------------------------
         // Pinpoint configuration
@@ -421,13 +433,21 @@ public abstract class Sub2 extends LinearOpMode {
             intake.setPower(-intakePower);
         }
 
-        if (gamepad2.a) {
-            flower.setPower(flowerToggle);
-        } else if (gamepad2.b) {
-            flower.setPower(-flowerToggle);
-        } else {
-            flower.setPower(0);
+        flower.setPower(flowerpower);
+
+
+        if (gamepad1.aWasPressed()) {
+            active = !active;
         }
+
+        if (active) {
+            FlowerPosition = 185;
+        } else {
+            FlowerPosition = 0;
+        }
+
+        flower.setTargetPosition(FlowerPosition);
+        flower.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
     }
 
@@ -696,7 +716,7 @@ public abstract class Sub2 extends LinearOpMode {
     public static double BALL_0_TO_1 = 450;
     public static double BALL_1_TO_2 = 1100;
     public static double BALL_2_TO_3 = 1700;
-    public static double BALL_3_TO_4 = 2150;
+    public static double BALL_3_TO_4 = 2350;
 
     // Lower thresholds prevent count fluctuations
     public static double BALL_HYSTERESIS = 50;
